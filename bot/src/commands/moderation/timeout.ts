@@ -1,0 +1,193 @@
+import { ApplicationIntegrationType, ChatInputCommandInteraction, Client, EmbedBuilder, InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
+import ModlogsCol, { IInfraction } from "../../models/modlogs";
+import ModlogsChannelCol from "../../models/modlogsChannel";
+import ms, { type StringValue } from "ms";
+
+const data = new SlashCommandBuilder()
+  .setName("timeout")
+  .setDescription("Timeout a member from the server")
+  .setIntegrationTypes(
+    ApplicationIntegrationType.GuildInstall
+  )
+  .setContexts(
+    InteractionContextType.Guild
+  )
+  .setDefaultMemberPermissions(PermissionFlagsBits.MuteMembers)
+  .addUserOption((option) =>
+    option
+      .setName("member")
+      .setDescription("The member to timeout")
+      .setRequired(true)
+  )
+  .addStringOption((option) =>
+    option
+      .setName("duration")
+      .setDescription("Timeout duration (30m, 1h, 1 day)")
+      .setRequired(true)
+  )
+  .addStringOption((option) =>
+    option
+      .setName("reason")
+      .setDescription("The reason for timeout")
+  )
+
+async function run(client: Client, interaction: ChatInputCommandInteraction) {
+  try {
+    const { default: prettyMs } = await import("pretty-ms");
+
+    // Defer reply
+    await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
+
+    // Get options
+    const targetMemberInput = interaction.options.getUser("member", true);
+    const duration = (interaction.options.getString("duration", true) || "1w") as StringValue;
+    const reason= interaction.options.getString("reason") || "No reason provided";
+
+    // Check if configured with modlogs channel
+    const modlogsChannelDoc = await ModlogsChannelCol.findOne({
+      guildId: interaction.guildId!,
+    });
+
+    if (!modlogsChannelDoc) {
+      await interaction.editReply("This server has not been configured with modlogs channel yet. Please use /modlogs-channel setup");
+      return;
+    }
+
+    // Check target member
+    const targetMember = await interaction.guild?.members.fetch(targetMemberInput.id);
+
+    if (!targetMember) {
+      await interaction.editReply("That user doesn't exit in this server.");
+      return;
+    }
+
+    if (targetMember.id === interaction.guild?.ownerId) {
+      await interaction.editReply("You can't timeout that user because they're the server owner.");
+      return;
+    }
+
+    // Check duration input
+    const msDuration = ms(duration);
+    if (isNaN(msDuration)) {
+      await interaction.editReply("Please provide a valid timeout duration");
+      return;
+    }
+
+    if (msDuration < 5000 || msDuration > 2.419e9) {
+      await interaction.editReply("Timeout duration cannot be less than 5 seconds or more than 28 days");
+      return;
+    }
+
+    // Check role hierarchies
+    const targetMemberRolePosition = targetMember.roles.highest.position; // Highest role of the user
+    const requestMember = interaction.guild?.members.cache.get(interaction.user.id);
+    const requestMemberRolePosition = requestMember?.roles.highest.position ?? 0; // Highest role of user running this cmd
+    const botRolePosition = interaction.guild?.members.me?.roles.highest.position ?? 0; // Highest role of the bot
+
+    if (targetMemberRolePosition >= requestMemberRolePosition) {
+      await interaction.editReply("You can't timeout that user because they have the same/higher role than you.");
+      return;
+    }
+
+    if (targetMemberRolePosition >= botRolePosition) {
+      await interaction.editReply("I can't timeout that user because they have the same/higher role than me.");
+      return;
+    }
+
+    // Check if been timed out for final msg
+    let finalMsg: string;
+
+    if (targetMember.isCommunicationDisabled()) {
+      // If user alrd timeout
+      finalMsg = `${targetMemberInput}'s timeout has been updated to ${prettyMs(msDuration, { verbose: true })}\nReason: ${reason}`;
+    } else {
+      // If user don't have timeout
+      finalMsg = `${targetMemberInput} was timed out for ${prettyMs(msDuration, { verbose: true })}\nReason: ${reason}`;
+    }
+
+    // Timeout the user
+    await targetMember.timeout(msDuration, reason);
+
+    // Save to Modlogs collection
+    let currentCaseId = -1;
+    try {
+      const userRecordDoc = await ModlogsCol.findOne({
+        guildId: interaction.guildId!,
+        userId: targetMember.id,
+      });
+
+      currentCaseId = userRecordDoc && userRecordDoc.infractions.length > 0
+        ? Math.max(...userRecordDoc.infractions.map((i: IInfraction) => i.caseId)) + 1
+        : 1;
+
+      await ModlogsCol.findOneAndUpdate(
+        {
+          guildId: interaction.guildId,
+          userId: targetMemberInput.id,
+        },
+        {
+          $push: {
+            infractions: {
+              caseId: currentCaseId,
+              infractionType: "MUTE",
+              reason: reason,
+              moderatorId: interaction.user.id,
+              duration: msDuration,
+            },
+          },
+        },
+        {
+          upsert: true,
+          returnDocument: "after",
+        },
+      );
+      
+    } catch (error) {
+      console.error(`Failed to save to DB [mute]: ${error}`);
+    }
+
+    // Send msg to modlogs channel
+    const modlogsChannel = 
+      interaction.guild?.channels.cache.get(modlogsChannelDoc.channelId) ||
+      await interaction.guild?.channels.fetch(modlogsChannelDoc.channelId).catch(() => null);
+    
+    if (modlogsChannel && modlogsChannel.isTextBased()) {
+      const timeoutEmbed = new EmbedBuilder()
+        .setTitle(`Member Timed Out | Case #${currentCaseId}`)
+        .setColor("#ffa500")
+        .addFields(
+          {
+            name: "User:",
+            value: `${targetMemberInput} \`${targetMemberInput.id}\``,
+          },
+          {
+            name: "Moderator:",
+            value: `${interaction.user}`,
+          },
+          {
+            name: "Duration:",
+            value: prettyMs(msDuration, { verbose: true }),
+          },
+          {
+            name: "Reason:",
+            value: reason,
+          },
+        )
+        .setTimestamp();
+
+      await modlogsChannel.send({ embeds: [timeoutEmbed] });
+    }
+
+    // Final reply message
+    await interaction.editReply(finalMsg);
+
+  } catch (error) {
+    console.error(`There was an error when timeout: ${error}`);
+    await interaction.editReply("There was an error trying to timeout this user.");
+  }
+}
+
+export default { 
+  data,
+  run,
+}
