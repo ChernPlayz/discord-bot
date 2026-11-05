@@ -1,6 +1,7 @@
 import { Client, IntentsBitField } from "discord.js";
 import dotenv from "dotenv";
 import path from "path";
+import express from "express";
 import eventHandler from "./handlers/eventHandler";
 import connectDB from "./lib/db";
 
@@ -13,6 +14,19 @@ const client = new Client({
     IntentsBitField.Flags.GuildMessages,
     IntentsBitField.Flags.MessageContent,
   ],
+});
+
+const app = express();
+const PORT = 3001;
+
+app.get("/", (req, res) => {
+  res.json({
+    success: "Discord bot recevied request successfully!",
+  });
+});
+
+app.listen(PORT, () => {
+  console.log(`Listening on port ${PORT}: https://localhost:${PORT}`);
 });
 
 (async (): Promise<void> => {
