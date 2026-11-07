@@ -10,12 +10,12 @@ interface LocalCommand {
   testOnly?: boolean;
 }
 
+// Slash commands
+const localCommands: LocalCommand[] = getLocalCommands();
+
 export default async (client: Client, interaction: ChatInputCommandInteraction): Promise<void> => {
   // Check if it's a slash cmd
   if (!interaction.isChatInputCommand()) return;
-
-  // Slash commands
-  const localCommands: LocalCommand[] = getLocalCommands();
 
   try {
     const commandObject = localCommands.find(
@@ -24,6 +24,7 @@ export default async (client: Client, interaction: ChatInputCommandInteraction):
 
     if (!commandObject) return;
 
+    // if cmd have devOnly: true
     if (commandObject.devOnly) {
       if (!devs.includes(interaction.user.id)) {
         await interaction.reply({
@@ -34,6 +35,7 @@ export default async (client: Client, interaction: ChatInputCommandInteraction):
       }
     }
 
+    // if cmd have testOnly: true
     if (commandObject.testOnly) {
       if (interaction.guild?.id !== testServer) {
         await interaction.reply({
@@ -47,6 +49,6 @@ export default async (client: Client, interaction: ChatInputCommandInteraction):
     await commandObject.run(client, interaction);
 
   } catch (error) {
-    console.error(`There was an errror running this command: ${error}`)
+    console.error(`There was an errror running command "/${interaction.commandName}": ${error}`);
   }
 }

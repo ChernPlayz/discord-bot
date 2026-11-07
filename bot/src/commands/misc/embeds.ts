@@ -42,4 +42,6 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
 export default { 
   data,
   run,
+  testOnly: true,
+  devOnly: true,
 }
