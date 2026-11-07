@@ -58,18 +58,24 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
 
     // Check role hierarchies
     const targetMemberRolePosition = targetMember.roles.highest.position; // Highest role of the user
-    const requestMember = interaction.guild?.members.cache.get(interaction.user.id);
+    const requestMember = interaction.guild?.members.cache.get(interaction.user.id) ?? await interaction.guild?.members.fetch(interaction.user.id); // Get interaction.user
     const requestMemberRolePosition = requestMember?.roles.highest.position ?? 0; // Highest role of user running this cmd
     const botRolePosition = interaction.guild?.members.me?.roles.highest.position ?? 0; // Highest role of the bot
 
-    if (targetMemberRolePosition >= requestMemberRolePosition) {
-      await interaction.editReply("You can't ban that user because they have the same/higher role than you.");
-      return;
-    }
-
+    // Check if bot's role is high enough
     if (targetMemberRolePosition >= botRolePosition) {
       await interaction.editReply("I can't ban that user because they have the same/higher role than me.");
       return;
+    }
+
+    // Check if not owner
+    const isOwner = interaction.guild?.ownerId === interaction.user.id;
+    if (!isOwner) {
+      // Check if target's role is high/equal to interaction.user's role
+      if (targetMemberRolePosition >= requestMemberRolePosition) {
+        await interaction.editReply("You can't ban that user because they have the same/higher role than you.");
+        return;
+      }
     }
 
     // Ban the user
