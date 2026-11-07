@@ -5,15 +5,17 @@ const data = new SlashCommandBuilder()
   .setDescription("Play rock paper scissors with other member in the server!")
   .setIntegrationTypes(
     ApplicationIntegrationType.GuildInstall,
+    ApplicationIntegrationType.UserInstall
   )
   .setContexts(
     InteractionContextType.Guild,
+    InteractionContextType.PrivateChannel
   )
   .setDefaultMemberPermissions(PermissionFlagsBits.ViewChannel)
   .addUserOption((option) => 
     option
-      .setName("member")
-      .setDescription("The member to play with")
+      .setName("user")
+      .setDescription("The user to play with")
       .setRequired(true)
   )
 
@@ -38,10 +40,10 @@ const choices = [
 async function run(client: Client, interaction: ChatInputCommandInteraction) {
   try {
     // Get options
-    const targetMemberInput = interaction.options.getUser("member", true);
+    const targetUser = interaction.options.getUser("user", true);
 
     // Check interaction
-    if (interaction.user.id === targetMemberInput.id) {
+    if (interaction.user.id === targetUser.id) {
       await interaction.reply({
         content: "You cannot play rock paper scissors with yourself",
         flags: [MessageFlags.Ephemeral],
@@ -49,7 +51,7 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
       return;
     }
 
-    if (targetMemberInput.bot) {
+    if (targetUser.bot) {
       await interaction.reply({
         content: "You cannot play rock paper scissors with a bot",
         flags: [MessageFlags.Ephemeral],
@@ -60,7 +62,7 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
     // Initial embed & btns
     const embed = new EmbedBuilder()
       .setTitle("Rock Paper Scissors")
-      .setDescription(`It's currently ${targetMemberInput}'s turn.`)
+      .setDescription(`It's currently ${targetUser}'s turn.`)
       .setColor("Yellow")
       .setTimestamp(new Date())
 
@@ -75,7 +77,7 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
     const btnsRow = new ActionRowBuilder<ButtonBuilder>().addComponents(btns);
 
     const response = await interaction.reply({
-      content: `${targetMemberInput}, you have been challenged to a game of Rock Paper Scissors by ${interaction.user}. To start playing, click one of the buttons below.`,
+      content: `${targetUser}, you have been challenged to a game of Rock Paper Scissors by ${interaction.user}. To start playing, click one of the buttons below.`,
       embeds: [embed],
       components: [btnsRow],
     });
@@ -83,7 +85,7 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
     try {
       // 2nd player press btn
       const targetUserInteraction = await response.awaitMessageComponent({
-        filter: (i) => i.user.id === targetMemberInput.id,
+        filter: (i) => i.user.id === targetUser.id,
         time: 1000 * 30, // 30 sec
       });
 
@@ -118,7 +120,7 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
         let result;
 
         if (targetUserChoice?.beats === initialUserChoice?.name) {
-          result = `${targetMemberInput} won!`;
+          result = `${targetUser} won!`;
         }
 
         if (initialUserChoice?.beats === targetUserChoice?.name) {
@@ -129,7 +131,7 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
           result = `It was a tie!`;
         }
 
-        embed.setDescription(`${targetMemberInput} picked ${targetUserChoice?.name! + targetUserChoice?.emoji}\n${interaction.user} picked ${initialUserChoice?.name! + initialUserChoice?.emoji}\n\n**${result}**`);
+        embed.setDescription(`${targetUser} picked ${targetUserChoice?.name! + targetUserChoice?.emoji}\n${interaction.user} picked ${initialUserChoice?.name! + initialUserChoice?.emoji}\n\n**${result}**`);
 
         await initialUserInteraction.update({
           content: "",
@@ -146,7 +148,7 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
       }
 
     } catch (error) {
-      embed.setDescription(`Game over. ${targetMemberInput} did not respond in time.`)
+      embed.setDescription(`Game over. ${targetUser} did not respond in time.`)
       await interaction.editReply({
         embeds: [embed],
         components: [],

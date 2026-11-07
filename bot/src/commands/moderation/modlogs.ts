@@ -52,25 +52,29 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
     await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
 
     // Get options
-    const targetMemberInput = interaction.options.getUser("member", true);
+    const targetUser = interaction.options.getUser("member", true);
     const type = interaction.options.getString("type", true);
 
-    // Check target member
-    const targetMember = await interaction.guild?.members.fetch(targetMemberInput.id);
+    // Get guild
+    const guild = interaction.guild;
+    if (!guild) return;
 
+    // Check if user exist
+    const targetMember = await guild.members.fetch(targetUser.id).catch(() => null);
     if (!targetMember) {
       await interaction.editReply("That user doesn't exit in this server.");
       return;
     }
 
+    //// After Validation ////
     // Fetch userRecordDoc
     const userRecordDoc = await ModlogsCol.findOne({
-      guildId: interaction.guildId!,
-      userId: targetMember.id,
+      guildId: guild.id,
+      userId: targetUser.id,
     });
 
     if (!userRecordDoc || userRecordDoc.infractions.length === 0) {
-      await interaction.editReply(`${targetMemberInput} has no infractions in this server.`);
+      await interaction.editReply(`${targetUser} has no infractions in this server.`);
       return;
     }
 
@@ -81,7 +85,7 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
     }
 
     if (infractions.length === 0) {
-      await interaction.editReply(`${targetMemberInput} has no infractions of type "**${type}**".`);
+      await interaction.editReply(`${targetUser} has no infractions of type "**${type}**".`);
       return;
     }
 
@@ -96,9 +100,9 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
       .join("\n\n");
 
     const modlogsEmbed = new EmbedBuilder()
-      .setTitle(`Modlogs for ${targetMemberInput.username}`)
+      .setTitle(`Modlogs for ${targetUser.username}`)
       .setColor("#5539CC")
-      .setThumbnail(targetMemberInput.displayAvatarURL())
+      .setThumbnail(targetUser.displayAvatarURL())
       .setDescription(description.length > 4000 ? description.substring(0, 3997) + "..." : description)
       .setTimestamp()
 
