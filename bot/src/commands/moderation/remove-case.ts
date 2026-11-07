@@ -30,25 +30,29 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
     await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
 
     // Get options
-    const targetMemberInput = interaction.options.getUser("member", true);
+    const targetUser = interaction.options.getUser("member", true);
     const caseId = interaction.options.getNumber("case_id", true);
 
-    // Check target member
-    const targetMember = await interaction.guild?.members.fetch(targetMemberInput.id);
+    // Get guild
+    const guild = interaction.guild;
+    if (!guild) return;
 
+    // Check if user exist
+    const targetMember = await guild.members.fetch(targetUser.id).catch(() => null);
     if (!targetMember) {
       await interaction.editReply("That user doesn't exit in this server.");
       return;
     }
 
+    //// After Validation ////
     // Fetch userRecordDoc
     const userRecordDoc = await ModlogsCol.findOne({
-      guildId: interaction.guildId!,
-      userId: targetMember.id,
+      guildId: guild.id,
+      userId: targetUser.id,
     });
 
     if (!userRecordDoc || userRecordDoc.infractions.length === 0) {
-      await interaction.editReply(`${targetMemberInput} has no infractions in this server.`);
+      await interaction.editReply(`${targetUser} has no infractions in this server.`);
       return;
     }
 
@@ -61,7 +65,7 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
     // Confirm caseId embed + btns
     const confirmEmbed = new EmbedBuilder()
       .setTitle(`Removing Case #${caseId}`)
-      .setDescription(`Are you sure you want to remove Case #${caseId} from ${targetMemberInput}?`)
+      .setDescription(`Are you sure you want to remove Case #${caseId} from ${targetUser}?`)
       .setColor("#ff0000")
       .addFields(
         {
@@ -108,7 +112,7 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
       
       if (btnInteraction.customId === "remove") {
         await btnInteraction.update({
-          content: `Removing Case #${caseId} from ${targetMemberInput}...`,
+          content: `Removing Case #${caseId} from ${targetUser}...`,
           embeds: [],
           components: [],
         });
@@ -116,8 +120,8 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
         // Remove caseId from the user
         await ModlogsCol.findOneAndUpdate(
           {
-            guildId: interaction.guildId,
-            userId: targetMemberInput.id,
+            guildId: guild.id,
+            userId: targetUser.id,
           },
           {
             $pull: {
@@ -130,7 +134,7 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
 
         // Final reply message
         await interaction.editReply({
-          content: `Successfully removed Case #${caseId} from ${targetMemberInput}`,
+          content: `Successfully removed Case #${caseId} from ${targetUser}`,
           embeds: [],
           components: [],
         });

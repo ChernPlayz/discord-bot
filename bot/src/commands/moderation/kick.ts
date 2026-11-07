@@ -85,7 +85,7 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
     // Check if not server owner && interaction.user's role is high enough
     const isExecutorOwner = executor.id === ownerId;
     if (!isExecutorOwner && targetRolePos >= executorRolePos) {
-      await interaction.editReply(`You can't kick that user because they have the same/higher role than you.aasdasd`);
+      await interaction.editReply("You can't kick that user because they have the same/higher role than you.");
       return;
     }
 

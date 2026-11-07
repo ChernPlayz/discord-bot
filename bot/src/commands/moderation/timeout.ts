@@ -39,13 +39,17 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
     await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
 
     // Get options
-    const targetMemberInput = interaction.options.getUser("member", true);
+    const targetUser = interaction.options.getUser("member", true);
     const duration = (interaction.options.getString("duration", true) || "1w") as StringValue;
     const reason= interaction.options.getString("reason") || "No reason provided";
 
+    // Get guild
+    const guild = interaction.guild;
+    if (!guild) return;
+
     // Check if configured with modlogs channel
     const modlogsChannelDoc = await ModlogsChannelCol.findOne({
-      guildId: interaction.guildId!,
+      guildId: guild.id,
     });
 
     if (!modlogsChannelDoc) {
@@ -53,16 +57,45 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
       return;
     }
 
-    // Check target member
-    const targetMember = await interaction.guild?.members.fetch(targetMemberInput.id);
-
+    // Check if user exist
+    const targetMember = await guild.members.fetch(targetUser.id).catch(() => null);
     if (!targetMember) {
       await interaction.editReply("That user doesn't exit in this server.");
       return;
     }
 
-    if (targetMember.id === interaction.guild?.ownerId) {
-      await interaction.editReply("You can't timeout that user because they're the server owner.");
+    // Check if it's server owner
+    const ownerId = guild.ownerId || (await guild.fetch()).ownerId;
+    if (targetMember.id === ownerId) {
+      await interaction.editReply("You can't timeout the server owner.");
+      return;
+    }
+
+    // Check if it's a bot
+    if (targetUser.bot) {
+      await interaction.editReply("You can't timeout bots");
+      return;
+    }
+
+    // Check role hierarchies
+    const targetRolePos = targetMember.roles.highest.position; // Highest role of the user
+    
+    const executor = await guild.members.fetch(interaction.user.id); // Get interaction.user
+    const executorRolePos = executor.roles.highest.position; // Highest role of user running this cmd
+    
+    const me = guild.members.me || (await guild.members.fetchMe()); // Get bot
+    const botRolePos = me.roles.highest.position; // Highest role of the bot
+
+    // Check if bot's role is high enough
+    if (targetRolePos >= botRolePos && targetRolePos > 0) {
+      await interaction.editReply("I can't timeout that user because they have the same/higher role than me.");
+      return;
+    }
+
+    // Check if not server owner && interaction.user's role is high enough
+    const isExecutorOwner = executor.id === ownerId;
+    if (!isExecutorOwner && targetRolePos >= executorRolePos) {
+      await interaction.editReply("You can't timeout that user because they have the same/higher role than you.");
       return;
     }
 
@@ -78,58 +111,37 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
       return;
     }
 
-    // Check role hierarchies
-    const targetMemberRolePosition = targetMember.roles.highest.position; // Highest role of the user
-    const requestMember = interaction.guild?.members.cache.get(interaction.user.id) ?? await interaction.guild?.members.fetch(interaction.user.id); // Get interaction.user
-    const requestMemberRolePosition = requestMember?.roles.highest.position ?? 0; // Highest role of user running this cmd
-    const botRolePosition = interaction.guild?.members.me?.roles.highest.position ?? 0; // Highest role of the bot
-
-    // Check if bot's role is high enough
-    if (targetMemberRolePosition >= botRolePosition) {
-      await interaction.editReply("I can't timeout that user because they have the same/higher role than me.");
-      return;
-    }
-
-    // Check if not owner
-    const isOwner = interaction.guild?.ownerId === interaction.user.id;
-    if (!isOwner) {
-      // Check if target's role is high/equal to interaction.user's role
-      if (targetMemberRolePosition >= requestMemberRolePosition) {
-        await interaction.editReply("You can't timeout that user because they have the same/higher role than you.");
-        return;
-      }
-    }
-
+    //// After Validation ////
     // Check if been timed out for final msg
     let finalMsg: string;
 
     if (targetMember.isCommunicationDisabled()) {
       // If user alrd timeout
-      finalMsg = `${targetMemberInput}'s timeout has been updated to ${prettyMs(msDuration, { verbose: true })}\nReason: ${reason}`;
+      finalMsg = `${targetUser}'s timeout has been updated to ${prettyMs(msDuration, { verbose: true })}\nReason: ${reason}`;
     } else {
       // If user don't have timeout
-      finalMsg = `${targetMemberInput} was timed out for ${prettyMs(msDuration, { verbose: true })}\nReason: ${reason}`;
+      finalMsg = `${targetUser} was timed out for ${prettyMs(msDuration, { verbose: true })}\nReason: ${reason}`;
     }
 
     // Timeout the user
     await targetMember.timeout(msDuration, reason);
 
     // Save to Modlogs collection
-    let currentCaseId = -1;
+    let currentCaseId = 1;
     try {
       const userRecordDoc = await ModlogsCol.findOne({
-        guildId: interaction.guildId!,
-        userId: targetMember.id,
+        guildId: guild.id,
+        userId: targetUser.id,
       });
 
-      currentCaseId = userRecordDoc && userRecordDoc.infractions.length > 0
-        ? Math.max(...userRecordDoc.infractions.map((i: IInfraction) => i.caseId)) + 1
-        : 1;
+      if (userRecordDoc && userRecordDoc.infractions.length > 0) {
+        currentCaseId = Math.max(...userRecordDoc.infractions.map((i: IInfraction) => i.caseId)) + 1
+      }
 
       await ModlogsCol.findOneAndUpdate(
         {
-          guildId: interaction.guildId,
-          userId: targetMemberInput.id,
+          guildId: guild.id,
+          userId: targetUser.id,
         },
         {
           $push: {
@@ -154,8 +166,8 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
 
     // Send msg to modlogs channel
     const modlogsChannel = 
-      interaction.guild?.channels.cache.get(modlogsChannelDoc.channelId) ||
-      await interaction.guild?.channels.fetch(modlogsChannelDoc.channelId).catch(() => null);
+      guild.channels.cache.get(modlogsChannelDoc.channelId) ||
+      (await guild.channels.fetch(modlogsChannelDoc.channelId).catch(() => null));
     
     if (modlogsChannel && modlogsChannel.isTextBased()) {
       const timeoutEmbed = new EmbedBuilder()
@@ -164,7 +176,7 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
         .addFields(
           {
             name: "User:",
-            value: `${targetMemberInput} \`${targetMemberInput.id}\``,
+            value: `${targetUser} \`${targetUser.id}\``,
           },
           {
             name: "Moderator:",

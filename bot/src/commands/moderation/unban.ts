@@ -1,4 +1,4 @@
-import { ApplicationIntegrationType, ChatInputCommandInteraction, Client, InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
+import { ApplicationIntegrationType, ChatInputCommandInteraction, Client, EmbedBuilder, InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 import ModlogsChannelCol from "../../models/modlogsChannel";
 
 const data = new SlashCommandBuilder()
@@ -32,9 +32,13 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
     const userId = interaction.options.getString("user_id", true);
     const reason = interaction.options.getString("reason") || "No reason provided";
     
+    // Get guild
+    const guild = interaction.guild;
+    if (!guild) return;
+
     // Check if configured with modlogs channel
     const modlogsChannelDoc = await ModlogsChannelCol.findOne({
-      guildId: interaction.guildId!,
+      guildId: guild.id,
     });
 
     if (!modlogsChannelDoc) {
@@ -42,22 +46,63 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
       return;
     }
 
-    // Check owner
-    if (userId === interaction.guild?.ownerId) {
-      await interaction.editReply("You can't unban that user because they're the server owner.");
+    // Fetch targetUser
+    const targetUser = await client.users.fetch(userId).catch(() => null);
+    if (!targetUser) {
+      await interaction.editReply("Invalid User ID or user not found.");
       return;
     }
 
+    // Check if it's server owner
+    const ownerId = guild.ownerId || (await guild.fetch()).ownerId;
+    if (targetUser.id === ownerId) {
+      await interaction.editReply("You can't unban the server owner.");
+      return;
+    }
+
+    // Check if it's a bot
+    if (targetUser.bot) {
+      await interaction.editReply("You can't unban bots.");
+      return;
+    }
+    
+    // Check if the user is actually banned in the server before unbanning
+    const ban = await guild.bans.fetch(targetUser.id).catch(() => null);
+    if (!ban) {
+      await interaction.editReply("That user is not currently banned in this server.");
+      return;
+    }
+
+    //// After Validation ////
     // Unban the user
-    await interaction.guild?.members.unban(userId, reason);
+    await guild.members.unban(userId, reason);
 
     // Send msg to modlogs channel
     const modlogsChannel = 
-      interaction.guild?.channels.cache.get(modlogsChannelDoc.channelId) ||
-      await interaction.guild?.channels.fetch(modlogsChannelDoc.channelId).catch(() => null);
+      guild.channels.cache.get(modlogsChannelDoc.channelId) ||
+      (await guild.channels.fetch(modlogsChannelDoc.channelId).catch(() => null));
     
     if (modlogsChannel && modlogsChannel.isTextBased()) {
-      await modlogsChannel.send(`Unbanned user with ID: ${userId} by ${interaction.user}\nReason: ${reason}`);
+      const unbanEmbed = new EmbedBuilder()
+        .setTitle("Member Unbanned")
+        .setColor("#5865F2")
+        .addFields(
+          {
+            name: "User:",
+            value: `${targetUser} \`${targetUser.id}\``,
+          },
+          {
+            name: "Moderator:",
+            value: `${interaction.user}`,
+          },
+          {
+            name: "Reason:",
+            value: reason,
+          },
+        )
+        .setTimestamp();
+
+      await modlogsChannel.send({ embeds: [unbanEmbed] });
     }
 
     // Final reply message
