@@ -88,16 +88,6 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
       return;
     }
 
-    // Check if not owner
-    const isOwner = interaction.guild?.ownerId === interaction.user.id;
-    if (!isOwner) {
-      // Check if target's role is high/equal to interaction.user's role
-      if (targetMemberRolePosition >= requestMemberRolePosition) {
-        await interaction.editReply("You can't unmute that user because they have the same/higher role than you.");
-        return;
-      }
-    }
-
     // Check if been timed out
     if (!targetMember.isCommunicationDisabled()) {
       // If user don't have timeout
