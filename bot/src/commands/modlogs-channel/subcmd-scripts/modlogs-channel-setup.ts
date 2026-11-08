@@ -3,24 +3,32 @@ import ModlogsChannelCol from "../../../models/modlogsChannel"
 
 export default async (interaction: ChatInputCommandInteraction) => {
   try {
-    const targetChannel = interaction.options.getChannel("channel", true);
-
+    // Defer reply
     await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
 
-    const query = {
-      guildId: interaction.guildId!,
-      channelId: targetChannel.id,
-    };
+    // Get options
+    const targetChannel = interaction.options.getChannel("channel", true);
 
-    const channelExistsInDB = await ModlogsChannelCol.exists(query);
+    // Get guild
+    const guild = interaction.guild;
+    if (!guild) return;
+
+    // Check if modlogs channel exist in DB
+    const channelExistsInDB = await ModlogsChannelCol.findOne({
+      guildId: guild.id,
+    });
 
     if (channelExistsInDB) {
-      await interaction.editReply(`This channel has already been configured for modlogs`);
+      await interaction.editReply(`<#${channelExistsInDB.channelId}> has already been configured as modlogs channel.`);
       return;
     }
-
+    
+    // If not exist, save new modlogs channel config
     try {
-      await ModlogsChannelCol.create(query);
+      await ModlogsChannelCol.create({
+        guildId: guild.id,
+        channelId: targetChannel.id,
+      });
       await interaction.editReply(`Configured ${targetChannel} to view moderation logs.`);
 
     } catch (error) {
