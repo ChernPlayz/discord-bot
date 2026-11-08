@@ -12,7 +12,7 @@ const data = new SlashCommandBuilder()
     InteractionContextType.BotDM,
     InteractionContextType.PrivateChannel
   )
-  .setDefaultMemberPermissions(PermissionFlagsBits.ViewChannel)
+  .setDefaultMemberPermissions(null)
   .addNumberOption((option) =>
     option
       .setName("first-number")

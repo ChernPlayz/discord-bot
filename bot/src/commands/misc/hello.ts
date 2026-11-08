@@ -12,10 +12,17 @@ const data = new SlashCommandBuilder()
     InteractionContextType.BotDM,
     InteractionContextType.PrivateChannel
   )
-  .setDefaultMemberPermissions(PermissionFlagsBits.ViewChannel)
+  .setDefaultMemberPermissions(null)
+  .addUserOption((option) =>
+    option
+      .setName("user")
+      .setDescription("The user you want to greet")
+      .setRequired(true)
+  )
 
 async function run(client: Client, interaction: ChatInputCommandInteraction) {
-  interaction.reply(`Hello, ${interaction.user}!`);
+  const targetUser = interaction.options.getUser("user", true);
+  interaction.reply(`Hello, ${targetUser}!`);
 }
 
 export default { 
