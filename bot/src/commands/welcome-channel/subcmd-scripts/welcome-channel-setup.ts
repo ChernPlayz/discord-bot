@@ -3,30 +3,34 @@ import WelcomeChannelCol from "../../../models/welcomeChannel";
 
 export default async (interaction: ChatInputCommandInteraction) => {
   try {
+    // Defer reply
+    await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
+
+    // Get options
     const targetChannel = interaction.options.getChannel("channel", true);
     const customMsg = interaction.options.getString("custom-message");
 
-    await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
+    // Get guild
+    const guild = interaction.guild;
+    if (!guild) return;
 
-    const query = {
-      guildId: interaction.guildId,
-      channelId: targetChannel.id,
-    };
-
-    const channelExistsInDB = await WelcomeChannelCol.exists(query);
+    // Check if welcome channel exist in DB
+    const channelExistsInDB = await WelcomeChannelCol.findOne({
+      guildId: guild.id,
+    });
 
     if (channelExistsInDB) {
-      await interaction.editReply(`This channel has already been configured for welcome messages`);
+      await interaction.editReply(`<#${channelExistsInDB.channelId}> has already been configured as welcome channel.`);
       return;
     }
 
-    const newWelcomeChannelDoc = new WelcomeChannelCol({
-      ...query,
-      customMessage: customMsg,
-    });
-
+    // If not exist, save new welcome channel config
     try {
-      await newWelcomeChannelDoc.save();
+      await WelcomeChannelCol.create({
+        guildId: guild.id,
+        channelId: targetChannel.id,
+        customMessage: customMsg ?? undefined,
+      });
       await interaction.editReply(`Configured ${targetChannel} to receive welcome messages.`);
 
     } catch (error) {

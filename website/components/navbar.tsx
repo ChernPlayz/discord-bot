@@ -4,7 +4,7 @@ import { Gamepad2, LayoutDashboard, LogOut, Moon, Plus, Sun } from "lucide-react
 import { Button } from "./ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar";
 import { useTheme } from "next-themes";
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "./ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "./ui/dropdown-menu";
 import Link from "next/link";
 import { authClient, useSession } from "@/lib/auth/auth-client";
 
@@ -60,10 +60,12 @@ export default function Navbar() {
                 <AvatarFallback>{session.user.name?.charAt(0) || "?"}</AvatarFallback>
               </Avatar>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <div className="px-2 py-1.5 text-sm font-semibold truncate">
-                {session.user.name}
-              </div>
+            <DropdownMenuContent align="end" className="w-45 p-2 rounded-xl bg-neutral-700 border border-neutral-700 text-white shadow-xl">
+              <DropdownMenuGroup>
+                <DropdownMenuLabel className="px-2 py-1.5 text-base font-semibold truncate">
+                  {session.user.name}
+                </DropdownMenuLabel>
+              </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer text-(--danger)">
                 <LogOut className="w-4 h-4" />

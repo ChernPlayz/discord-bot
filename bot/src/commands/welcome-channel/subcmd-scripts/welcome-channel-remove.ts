@@ -3,24 +3,37 @@ import WelcomeChannelCol from "../../../models/welcomeChannel";
 
 export default async (interaction: ChatInputCommandInteraction) => {
   try {
-    const targetChannel = interaction.options.getChannel("channel", true);
-  
+    // Defer reply
     await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
 
-    const query = {
-      guildId: interaction.guildId,
-      channelId: targetChannel.id,
-    };
+    // Get options
+    const targetChannel = interaction.options.getChannel("channel", true);
 
-    const channelExistsInDB = await WelcomeChannelCol.exists(query);
+    // Get guild
+    const guild = interaction.guild;
+    if (!guild) return;
 
-    if (!channelExistsInDB) {
-      await interaction.editReply(`This channel has not been configured for welcome messages`);
+    // Check if welcome channel exist in DB
+    const channelExistsDoc = await WelcomeChannelCol.findOne({
+      guildId: guild.id,
+    });
+
+    if (!channelExistsDoc) {
+      await interaction.editReply("This server has not been configured for welcome messages.");
       return;
     }
 
+    // If guild have configed channel / the doc exists, check if removing right channel
+    if (targetChannel.id !== channelExistsDoc.channelId) {
+      await interaction.editReply(`<#${channelExistsDoc.channelId}> is currently configured as welcome channel, not ${targetChannel}.`);
+      return;
+    }
+
+    // After validation, remove channel
     try {
-      await WelcomeChannelCol.findOneAndDelete(query);
+      await WelcomeChannelCol.findOneAndDelete({
+        guildId: guild.id,
+      });
       await interaction.editReply(`Removed ${targetChannel} from receiving welcome messages.`);
 
     } catch (error) {
