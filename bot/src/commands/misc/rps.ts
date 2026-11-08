@@ -11,7 +11,7 @@ const data = new SlashCommandBuilder()
     InteractionContextType.Guild,
     InteractionContextType.PrivateChannel
   )
-  .setDefaultMemberPermissions(PermissionFlagsBits.ViewChannel)
+  .setDefaultMemberPermissions(null)
   .addUserOption((option) => 
     option
       .setName("user")

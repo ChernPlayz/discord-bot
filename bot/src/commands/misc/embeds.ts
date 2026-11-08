@@ -12,7 +12,7 @@ const data = new SlashCommandBuilder()
     InteractionContextType.BotDM,
     InteractionContextType.PrivateChannel
   )
-  .setDefaultMemberPermissions(PermissionFlagsBits.ViewChannel)
+  .setDefaultMemberPermissions(null)
 
 async function run(client: Client, interaction: ChatInputCommandInteraction) {
   const embed = new EmbedBuilder()
