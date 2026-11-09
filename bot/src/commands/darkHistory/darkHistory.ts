@@ -38,13 +38,10 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
     if (!guild) return;
 
     // Check if configured with darkHistory and darkHistoryLogs channel
-    const darkHistoryChannelDoc = await DarkHistoryChannelCol.findOne({
-      guildId: guild.id,
-    });
-
-    const darkHistoryLogsChannelDoc = await DarkHistoryLogsChannelCol.findOne({
-      guildId: guild.id,
-    });
+    const [darkHistoryChannelDoc, darkHistoryLogsChannelDoc] = await Promise.all([
+      DarkHistoryChannelCol.findOne({ guildId: guild.id }),
+      DarkHistoryLogsChannelCol.findOne({ guildId: guild.id }),
+    ]);
 
     if (!darkHistoryChannelDoc) {
       await interaction.editReply("This server has not been configured with dark history channel yet.\nPlease use `/dark-history-config channel setup`");
@@ -57,14 +54,11 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
     }
 
     // Send msg to dark history channel
-    const darkHistoryChannel = 
-      guild.channels.cache.get(darkHistoryChannelDoc.channelId) ||
-      (await guild.channels.fetch(darkHistoryChannelDoc.channelId).catch(() => null));
-    
-    const darkHistoryLogsChannel = 
-      guild.channels.cache.get(darkHistoryLogsChannelDoc.channelId) ||
-      (await guild.channels.fetch(darkHistoryLogsChannelDoc.channelId).catch(() => null));
-    
+    const [darkHistoryChannel, darkHistoryLogsChannel] = await Promise.all([
+      guild.channels.fetch(darkHistoryChannelDoc.channelId),
+      guild.channels.fetch(darkHistoryLogsChannelDoc.channelId),
+    ]);
+
     if (darkHistoryChannel && darkHistoryChannel.isTextBased() && darkHistoryLogsChannel && darkHistoryLogsChannel.isTextBased()) {
       const darkHistoryEmbed = new EmbedBuilder()
         .setTitle(`Dark History by ???`)

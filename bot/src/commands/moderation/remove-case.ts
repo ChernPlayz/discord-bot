@@ -1,5 +1,6 @@
 import { ActionRowBuilder, ApplicationIntegrationType, ButtonBuilder, ButtonStyle, ChatInputCommandInteraction, Client, EmbedBuilder, InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 import ModlogsCol, { IInfraction } from "../../models/modlogs";
+import ModlogsChannelCol from "../../models/modlogsChannel";
 
 const data = new SlashCommandBuilder()
   .setName("remove-case")
@@ -23,6 +24,11 @@ const data = new SlashCommandBuilder()
       .setDescription("The case number to remove")
       .setRequired(true)
   )
+  .addStringOption((option) =>
+    option
+      .setName("reason")
+      .setDescription("The reason for removing case")
+  )
 
 async function run(client: Client, interaction: ChatInputCommandInteraction) {
   try {
@@ -32,10 +38,21 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
     // Get options
     const targetUser = interaction.options.getUser("member", true);
     const caseId = interaction.options.getNumber("case_id", true);
+    const reason = interaction.options.getString("reason") || "No reason provided";
 
     // Get guild
     const guild = interaction.guild;
     if (!guild) return;
+
+    // Check if configured with modlogs channel
+    const modlogsChannelDoc = await ModlogsChannelCol.findOne({
+      guildId: guild.id,
+    });
+
+    if (!modlogsChannelDoc) {
+      await interaction.editReply("This server has not been configured with modlogs channel yet. Please use /modlogs-channel setup");
+      return;
+    }
 
     // Check if user exist
     const targetMember = await guild.members.fetch(targetUser.id).catch(() => null);
@@ -131,6 +148,36 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
             },
           },
         );
+
+        // Send msg to modlogs channel
+        const modlogsChannel = await guild.channels.fetch(modlogsChannelDoc.channelId);
+        
+        if (modlogsChannel && modlogsChannel.isTextBased()) {
+          const removeCaseEmbed = new EmbedBuilder()
+            .setTitle(`Removed Case #${caseId}`)
+            .setColor("#5865F2")
+            .addFields(
+              {
+                name: "User:",
+                value: `${targetUser} \`${targetUser.id}\``,
+              },
+              {
+                name: "Moderator:",
+                value: `${interaction.user}`,
+              },
+              {
+                name: "Reason for removing case:",
+                value: reason,
+              },
+              {
+                name: `Infraction Type: **${userRecordDoc.infractions.find((i: IInfraction) => i.caseId === caseId)?.infractionType}**` || "Unknown",
+                value: `Infraction Reason: ${userRecordDoc.infractions.find((i: IInfraction) => i.caseId === caseId)?.reason}` || "No reason provided",
+              }
+            )
+            .setTimestamp();
+    
+          await modlogsChannel.send({ embeds: [removeCaseEmbed] });
+        }
 
         // Final reply message
         await interaction.editReply({
