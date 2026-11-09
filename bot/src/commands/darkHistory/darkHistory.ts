@@ -58,15 +58,48 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
       guild.channels.fetch(darkHistoryChannelDoc.channelId),
       guild.channels.fetch(darkHistoryLogsChannelDoc.channelId),
     ]);
-
+    
     if (darkHistoryChannel && darkHistoryChannel.isTextBased() && darkHistoryLogsChannel && darkHistoryLogsChannel.isTextBased()) {
+      // Send dark history embed
       const darkHistoryEmbed = new EmbedBuilder()
         .setTitle(`Dark History by ???`)
-        .setDescription(`${message}\n${attachment}`)
-        .setColor("#000000")
+        .setDescription(`${message}`)
+        .setColor("#41424C")
         .setTimestamp();
 
-      darkHistoryChannel.send({ embeds: [darkHistoryEmbed] })
+      if (attachment && attachment.contentType?.startsWith("image/")) {
+        darkHistoryEmbed.setImage(attachment.url);
+      } else {
+        darkHistoryEmbed.addFields({
+          name: "Attachment:",
+          value: `[${attachment?.name}](${attachment?.url})`,
+        })
+      }
+
+      const darkHistoryLogsEmbed = new EmbedBuilder()
+        .setTitle(`Dark History Logged`)
+        .setDescription(`${message}`)
+        .setColor("#5865F2")
+        .addFields(
+          {
+            name: "Sender:",
+            value: `${interaction.user} \`${interaction.user.id}\``,
+          },
+        )
+        .setTimestamp();
+
+      if (attachment) {
+        darkHistoryLogsEmbed.addFields({
+          name: "Attachment URL:",
+          value: `[${attachment.name}](${attachment.url})`,
+        });
+      }
+
+      await darkHistoryChannel.send({ embeds: [darkHistoryEmbed] });
+      await darkHistoryLogsChannel.send({ embeds: [darkHistoryLogsEmbed] });
+
+      // Final reply message
+      await interaction.editReply("Your dark history has been sent anonymously.")
     }
 
   } catch (error) {

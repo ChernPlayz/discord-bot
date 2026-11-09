@@ -19,13 +19,13 @@ export default async (interaction: ChatInputCommandInteraction) => {
     });
 
     if (!channelExistsDoc) {
-      await interaction.editReply("This server has not been configured for dark history sending.");
+      await interaction.editReply("This server has not been configured for dark history logging.");
       return;
     }
 
     // If guild have configed channel / the doc exists, check if removing right channel
     if (targetChannel.id !== channelExistsDoc.channelId) {
-      await interaction.editReply(`<#${channelExistsDoc.channelId}> is currently configured as dark history channel, not ${targetChannel}.`);
+      await interaction.editReply(`<#${channelExistsDoc.channelId}> is currently configured as dark history logs channel, not ${targetChannel}.`);
       return;
     }
 
