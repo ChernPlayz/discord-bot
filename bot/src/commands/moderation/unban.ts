@@ -78,9 +78,7 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
     await guild.members.unban(userId, reason);
 
     // Send msg to modlogs channel
-    const modlogsChannel = 
-      guild.channels.cache.get(modlogsChannelDoc.channelId) ||
-      (await guild.channels.fetch(modlogsChannelDoc.channelId).catch(() => null));
+    const modlogsChannel = await guild.channels.fetch(modlogsChannelDoc.channelId);
     
     if (modlogsChannel && modlogsChannel.isTextBased()) {
       const unbanEmbed = new EmbedBuilder()
