@@ -203,7 +203,7 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
   }
 }
 
-export default { 
+export default {
   data,
   run,
 }

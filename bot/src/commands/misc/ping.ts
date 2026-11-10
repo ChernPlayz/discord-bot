@@ -1,4 +1,4 @@
-import { ApplicationIntegrationType, ChatInputCommandInteraction, Client, InteractionContextType, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
+import { ApplicationIntegrationType, ChatInputCommandInteraction, Client, InteractionContextType, SlashCommandBuilder } from "discord.js";
 
 const data = new SlashCommandBuilder()
   .setName("ping")
@@ -19,10 +19,10 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
   const reply = await interaction.fetchReply();
   const ping = reply.createdTimestamp - interaction.createdTimestamp;
   
-  interaction.editReply(`Pong! Client: ${ping}ms | Websocket: ${client.ws.ping}ms`);
+  await interaction.editReply(`Pong! Client: ${ping}ms | Websocket: ${client.ws.ping}ms`);
 }
 
-export default { 
+export default {
   data,
   run,
 }

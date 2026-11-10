@@ -194,8 +194,7 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
     }
 
     // Final reply message
-    await interaction.editReply(`
-      ${targetUser} was warned (Warning #${totalWarns})\nReason: ${reason}\n${totalWarns >= 3 ? `This user is banned for reaching 3 warnings or above` : ""}`)
+    await interaction.editReply(`${targetUser} was warned (Warning #${totalWarns})\nReason: ${reason}\n${totalWarns >= 3 ? `This user is banned for reaching 3 warnings or above` : ""}`)
 
   } catch (error) {
     console.error(`There was an error when warning: ${error}`);
@@ -203,7 +202,7 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
   }
 }
 
-export default { 
+export default {
   data,
   run,
 }

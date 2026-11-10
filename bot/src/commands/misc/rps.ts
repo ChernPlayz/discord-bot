@@ -1,4 +1,4 @@
-import { ActionRowBuilder, ApplicationIntegrationType, ButtonBuilder, ButtonStyle, ChatInputCommandInteraction, Client, EmbedBuilder, InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
+import { ActionRowBuilder, ApplicationIntegrationType, ButtonBuilder, ButtonStyle, ChatInputCommandInteraction, Client, EmbedBuilder, InteractionContextType, MessageFlags, SlashCommandBuilder } from "discord.js";
 
 const data = new SlashCommandBuilder()
   .setName("rps")
@@ -160,7 +160,7 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
   }
 }
 
-export default { 
+export default {
   data,
   run,
 }

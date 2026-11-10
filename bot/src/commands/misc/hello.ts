@@ -1,4 +1,4 @@
-import { ApplicationIntegrationType, ChatInputCommandInteraction, Client, InteractionContextType, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
+import { ApplicationIntegrationType, ChatInputCommandInteraction, Client, InteractionContextType, SlashCommandBuilder } from "discord.js";
 
 const data = new SlashCommandBuilder()
   .setName("hello")
@@ -22,10 +22,11 @@ const data = new SlashCommandBuilder()
 
 async function run(client: Client, interaction: ChatInputCommandInteraction) {
   const targetUser = interaction.options.getUser("user", true);
-  interaction.reply(`Hello, ${targetUser}!`);
+  
+  await interaction.reply(`Hello, ${targetUser}!`);
 }
 
-export default { 
+export default {
   data,
   run,
   // deleted: true,

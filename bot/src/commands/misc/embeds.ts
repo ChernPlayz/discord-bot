@@ -1,4 +1,4 @@
-import { ApplicationIntegrationType, ChatInputCommandInteraction, Client, EmbedBuilder, InteractionContextType, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
+import { ApplicationIntegrationType, ChatInputCommandInteraction, Client, EmbedBuilder, InteractionContextType, SlashCommandBuilder } from "discord.js";
 
 const data = new SlashCommandBuilder()
   .setName("embed")
@@ -36,10 +36,10 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
       },
     );
   
-  interaction.reply({ embeds: [embed] });
+  await interaction.reply({ embeds: [embed] });
 }
 
-export default { 
+export default {
   data,
   run,
   testOnly: true,

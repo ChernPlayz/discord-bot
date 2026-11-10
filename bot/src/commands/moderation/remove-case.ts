@@ -61,8 +61,13 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
       return;
     }
 
-    //// After Validation ////
-    // Fetch userRecordDoc
+    // Check if it's a bot
+    if (targetUser.bot) {
+      await interaction.editReply("You can't clear warnings from bots");
+      return;
+    }
+    
+    // Check if user has infractions and caseId
     const userRecordDoc = await ModlogsCol.findOne({
       guildId: guild.id,
       userId: targetUser.id,
@@ -79,6 +84,7 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
       return;
     }
 
+    //// After Validation ////
     // Confirm caseId embed + btns
     const confirmEmbed = new EmbedBuilder()
       .setTitle(`Removing Case #${caseId}`)
@@ -205,7 +211,7 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
   }
 }
 
-export default { 
+export default {
   data,
   run,
 }
