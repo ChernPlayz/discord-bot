@@ -1,4 +1,4 @@
-import { ApplicationIntegrationType, ChatInputCommandInteraction, Client, InteractionContextType, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
+import { ApplicationIntegrationType, ChatInputCommandInteraction, Client, InteractionContextType, SlashCommandBuilder } from "discord.js";
 
 const data = new SlashCommandBuilder()
   .setName("add")
@@ -30,10 +30,10 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
   const num1 = interaction.options.getNumber("first-number", true) ?? 0;
   const num2 = interaction.options.getNumber("second-number", true) ?? 0;
 
-  interaction.reply(`${num1+num2}`);
+  await interaction.reply(`${num1+num2}`);
 }
 
-export default { 
+export default {
   data,
   run,
 }

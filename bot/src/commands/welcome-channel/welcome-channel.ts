@@ -48,7 +48,7 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
   if (subcommand === "remove") await welcomeChannelRemove(interaction);
 }
 
-export default { 
+export default {
   data,
   run,
 }

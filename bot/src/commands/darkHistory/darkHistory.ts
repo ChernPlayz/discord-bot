@@ -58,7 +58,7 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
       guild.channels.fetch(darkHistoryChannelDoc.channelId),
       guild.channels.fetch(darkHistoryLogsChannelDoc.channelId),
     ]);
-    
+
     if (darkHistoryChannel && darkHistoryChannel.isTextBased() && darkHistoryLogsChannel && darkHistoryLogsChannel.isTextBased()) {
       // Send dark history embed
       const darkHistoryEmbed = new EmbedBuilder()
@@ -69,7 +69,7 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
 
       if (attachment && attachment.contentType?.startsWith("image/")) {
         darkHistoryEmbed.setImage(attachment.url);
-      } else {
+      } else if (attachment) {
         darkHistoryEmbed.addFields({
           name: "Attachment:",
           value: `[${attachment?.name}](${attachment?.url})`,
@@ -108,7 +108,7 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
   }
 }
 
-export default { 
+export default {
   data,
   run,
 }

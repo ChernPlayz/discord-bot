@@ -43,7 +43,7 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
   if (subcommand === "remove") await modlogsChannelRemove(interaction);
 }
 
-export default { 
+export default {
   data,
   run,
 }
