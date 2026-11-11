@@ -10,7 +10,7 @@ test bot:
   stage: test bot
   image: node:20-alpine
   rules:
-    - if: $CI_COMMIT_REF_NAME == "feat"
+    - if: '$CI_COMMIT_REF_NAME == "feat"'
   script:
     - cd bot
     - npm ci
@@ -21,8 +21,8 @@ build bot:
   stage: build bot
   image: node:20-alpine
   rules:
-    - if: $CI_COMMIT_REF_NAME == "feat"
-    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+    - if: '$CI_COMMIT_REF_NAME == "feat"'
+    - if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH'
   needs: ["test bot"]
   script:
     - cd bot
