@@ -8,13 +8,15 @@
     "skipLibCheck": true,
     "strictNullChecks": true,
     "resolveJsonModule": true,
-    "rootDir": "./src",
+    "rootDir": "./",
     "outDir": "./dist"
   },
   "include": [
-    "src"
+    "src/**/*",
+    "scripts/**/*",
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "dist",
   ]
 }

@@ -1,13 +1,17 @@
 import fs from "fs";
 import path from "path";
 
-export default (directory: string, foldersOnly: boolean = false): string[] => {
-  const fileNames: string[] = [];
+export default (dir: string, foldersOnly: boolean = false): string[] => {
+  if (!fs.existsSync(dir)) {
+    console.error(`Directory does not exist at ${dir}`);
+    process.exit(1);
+  }
 
-  const files = fs.readdirSync(directory, { withFileTypes: true });
+  const fileNames: string[] = [];
+  const files = fs.readdirSync(dir, { withFileTypes: true });
 
   for (const file of files) {
-    const filePath = path.join(directory, file.name);
+    const filePath = path.join(dir, file.name);
 
     if (foldersOnly) {
       // Look for folders only inside the directory

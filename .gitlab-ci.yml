@@ -1,0 +1,31 @@
+stages:
+  - test bot
+  - build bot
+
+variables:
+  APP_VERSION: $CI_PIPELINE_IID
+
+test bot:
+  stage: test bot
+  image: node:20-alpine
+  script:
+    - cd bot
+    - npm ci
+    - npm run lint
+    - npm test
+
+build bot:
+  stage: build bot
+  image: node:20-alpine
+  needs: ["test bot"]
+  script:
+    - cd bot
+    - npm ci
+    - npm run build
+    - mkdir -p dist
+    - echo $APP_VERSION > dist/version.html
+  artifacts:
+    name: "bot-build-$CI_PIPELINE_IID"
+    expire_in: 1 week
+    paths:
+      - bot/dist
