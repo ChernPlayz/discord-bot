@@ -15,11 +15,13 @@ const data = new SlashCommandBuilder()
   .addUserOption((option) =>
     option
       .setName("user1")
+      .setDescription("User 1")
       .setRequired(true)
   )
-  .addIntegerOption((option) =>
+  .addUserOption((option) =>
     option
       .setName("user2")
+      .setDescription("User 2")
       .setRequired(true)
   )
 
