@@ -10,7 +10,7 @@ test bot:
   stage: test bot
   image: node:20-alpine
   rules:
-    - if: '$CI_COMMIT_REF_NAME == "feat"'
+    - if: $CI_COMMIT_REF_NAME == "feat"
   script:
     - cd bot
     - npm ci
@@ -21,9 +21,8 @@ build bot:
   stage: build bot
   image: node:20-alpine
   rules:
-    - if: '$CI_COMMIT_REF_NAME == "feat"'
-    - if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH'
-  needs: ["test bot"]
+    - if: $CI_COMMIT_REF_NAME == "feat"
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
   script:
     - cd bot
     - npm ci
@@ -41,7 +40,8 @@ deploy to render:
   image: alpine:latest
   rules:
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
-  needs: ["build bot"]
+  needs:
+    - "build bot"
   script:
     - apk add curl
     - curl -X POST "$RENDER_DEPLOY_HOOK_URL"
