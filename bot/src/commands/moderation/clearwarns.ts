@@ -1,6 +1,6 @@
 import { ApplicationIntegrationType, ChatInputCommandInteraction, Client, EmbedBuilder, InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
-import ModlogsCol, { IInfraction } from "../../models/modlogs";
-import ModlogsChannelCol from "../../models/modlogsChannel";
+import ModlogsCol, { IInfraction } from "@/models/modlogs";
+import ModlogsChannelCol from "@/models/modlogsChannel";
 
 const data = new SlashCommandBuilder()
   .setName("clearwarns")
@@ -24,7 +24,7 @@ const data = new SlashCommandBuilder()
       .setDescription("The reason for clearing all warnings")
   )
 
-async function run(client: Client, interaction: ChatInputCommandInteraction) {
+async function run(_client: Client, interaction: ChatInputCommandInteraction) {
   try{
     // Defer reply
     await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });

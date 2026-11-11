@@ -1,6 +1,6 @@
 import { ApplicationIntegrationType, ChatInputCommandInteraction, Client, EmbedBuilder, InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
-import ModlogsCol, { IInfraction } from "../../models/modlogs";
-import ModlogsChannelCol from "../../models/modlogsChannel";
+import ModlogsCol, { IInfraction } from "@/models/modlogs";
+import ModlogsChannelCol from "@/models/modlogsChannel";
 import ms, { type StringValue } from "ms";
 
 const data = new SlashCommandBuilder()
@@ -31,7 +31,7 @@ const data = new SlashCommandBuilder()
       .setDescription("The reason for timeout")
   )
 
-async function run(client: Client, interaction: ChatInputCommandInteraction) {
+async function run(_client: Client, interaction: ChatInputCommandInteraction) {
   try {
     const { default: prettyMs } = await import("pretty-ms");
 

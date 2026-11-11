@@ -1,5 +1,5 @@
 import { ApplicationIntegrationType, ChatInputCommandInteraction, Client, EmbedBuilder, InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
-import ModlogsChannelCol from "../../models/modlogsChannel";
+import ModlogsChannelCol from "@/models/modlogsChannel";
 
 const data = new SlashCommandBuilder()
   .setName("unmute")
@@ -23,7 +23,7 @@ const data = new SlashCommandBuilder()
       .setDescription("The reason for unmute")
   )
 
-async function run(client: Client, interaction: ChatInputCommandInteraction) {
+async function run(_client: Client, interaction: ChatInputCommandInteraction) {
   try {
     // Defer reply
     await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });

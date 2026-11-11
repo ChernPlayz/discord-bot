@@ -1,5 +1,5 @@
 import { ApplicationIntegrationType, ChatInputCommandInteraction, Client, EmbedBuilder, InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
-import ModlogsCol, { IInfraction } from "../../models/modlogs";
+import ModlogsCol, { IInfraction } from "@/models/modlogs";
 
 const data = new SlashCommandBuilder()
   .setName("modlogs")
@@ -46,7 +46,7 @@ const data = new SlashCommandBuilder()
       )
   )
   
-async function run(client: Client, interaction: ChatInputCommandInteraction) {
+async function run(_client: Client, interaction: ChatInputCommandInteraction) {
   try {
     // Defer reply
     await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
@@ -95,7 +95,7 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
     // Embed
     const description = infractions
       .map((i: IInfraction) => {
-        return `**Case #${i.caseId}** | Type: \`${i.infractionType}\`\n> **Moderator:** <@${i.moderatorId}>\n> **Reason:** ${i.reason}\n> **Time:** <t:${Math.floor(i.createdAt.getTime() / 1000)}:R>`;
+        return `**Case #${i.caseId}** | Type: \`${i.infractionType}\`\n> **Moderator:** <@${i.moderatorId}>\n> **Reason:** ${i.reason}\n> **Time:** <t:${Math.floor(i.createdAt!.getTime() / 1000)}:R>`;
       })
       .join("\n\n");
 

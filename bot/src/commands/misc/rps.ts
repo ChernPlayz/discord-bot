@@ -37,7 +37,7 @@ const choices = [
   },
 ]
 
-async function run(client: Client, interaction: ChatInputCommandInteraction) {
+async function run(_client: Client, interaction: ChatInputCommandInteraction) {
   try {
     // Get options
     const targetUser = interaction.options.getUser("user", true);

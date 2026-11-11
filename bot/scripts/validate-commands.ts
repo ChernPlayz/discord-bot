@@ -1,6 +1,6 @@
 import path from "path";
 import { pathToFileURL } from "url";
-import getAllFiles from "../src/utils/getAllFiles";
+import getAllFiles from "@/utils/getAllFiles";
 
 async function validateCommands() {
   const cmdsDir = path.join(__dirname, "../src/commands");

@@ -1,6 +1,13 @@
 import { Schema, model } from "mongoose";
 
-const darkHistoryLogsChannelSchema = new Schema(
+interface IDarkHistoryLogsChannel {
+  guildId: string;
+  channelId: string;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+const darkHistoryLogsChannelSchema = new Schema<IDarkHistoryLogsChannel>(
   {
     guildId: {
       type: String,
@@ -17,4 +24,4 @@ const darkHistoryLogsChannelSchema = new Schema(
   },
 );
 
-export default model("DarkHistoryLogsChannel", darkHistoryLogsChannelSchema, "DarkHistoryLogsChannel");
+export default model<IDarkHistoryLogsChannel>("DarkHistoryLogsChannel", darkHistoryLogsChannelSchema, "DarkHistoryLogsChannel");

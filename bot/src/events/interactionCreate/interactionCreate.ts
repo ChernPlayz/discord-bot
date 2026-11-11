@@ -1,6 +1,6 @@
 import { Client, ChatInputCommandInteraction, SlashCommandBuilder, MessageFlags } from "discord.js";
-import { devs, testServer } from "../../../config.json";
-import getLocalCommands from "../../utils/getLocalCommands";
+import { devs, testServer } from "@/../config.json";
+import getLocalCommands from "@/utils/getLocalCommands";
 
 interface LocalCommand {
   data: SlashCommandBuilder;

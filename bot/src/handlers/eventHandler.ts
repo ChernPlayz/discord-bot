@@ -1,6 +1,6 @@
 import path from "path";
 import { Client } from "discord.js";
-import getAllFiles from "../utils/getAllFiles";
+import getAllFiles from "@/utils/getAllFiles";
 
 export default (client: Client) => {
   const eventFolders:string[] = getAllFiles(path.join(__dirname, "..", "events"), true);

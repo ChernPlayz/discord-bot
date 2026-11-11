@@ -5,7 +5,7 @@ import express from "express";
 import eventHandler from "./handlers/eventHandler";
 import connectDB from "./lib/db";
 
-dotenv.config({ path: path.resolve(__dirname, "../.env.local") });
+dotenv.config({ path: path.resolve(__dirname, "@/../.env.local") });
 
 const client = new Client({
   intents: [
@@ -17,9 +17,9 @@ const client = new Client({
 });
 
 const app = express();
-const PORT = process.env.PORT || 3001;
+const PORT = process.env["PORT"] || 3001;
 
-app.get("/", (req, res) => {
+app.get("/", (_req, res) => {
   res.json({
     success: "Discord bot recevied request successfully!",
   });
@@ -36,7 +36,7 @@ app.listen(PORT, () => {
 
     eventHandler(client);
 
-    await client.login(process.env.DISCORD_BOT_TOKEN);
+    await client.login(process.env["DISCORD_BOT_TOKEN"]);
 
   } catch (error) {
     console.error(`Error: ${error}`);

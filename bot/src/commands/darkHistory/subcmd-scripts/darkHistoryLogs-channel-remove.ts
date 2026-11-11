@@ -1,5 +1,5 @@
 import { ChatInputCommandInteraction, MessageFlags } from "discord.js";
-import DarkHistoryLogsChannelCol from "../../../models/darkHistoryLogsChannel"
+import DarkHistoryLogsChannelCol from "@/models/darkHistoryLogsChannel"
 
 export default async (interaction: ChatInputCommandInteraction) => {
   try {

@@ -1,5 +1,5 @@
 import { GuildMember } from "discord.js";
-import welcomeChannelSchema from "../../models/welcomeChannel";
+import welcomeChannelSchema from "@/models/welcomeChannel";
 
 export default async (guildMember: GuildMember): Promise<void> => {
   try {

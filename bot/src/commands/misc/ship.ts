@@ -1,4 +1,4 @@
-import { ApplicationIntegrationType, ChatInputCommandInteraction, Client, InteractionContextType, MessageFlags, SlashCommandBuilder } from "discord.js";
+import { ApplicationIntegrationType, ChatInputCommandInteraction, Client, InteractionContextType, SlashCommandBuilder } from "discord.js";
 
 const data = new SlashCommandBuilder()
   .setName("ship")
@@ -25,7 +25,7 @@ const data = new SlashCommandBuilder()
       .setRequired(true)
   )
 
-async function run(client: Client, interaction: ChatInputCommandInteraction) {
+async function run(_client: Client, interaction: ChatInputCommandInteraction) {
   const user1 = interaction.options.getUser("user1", true);
   const user2 = interaction.options.getUser("user2", true);
 

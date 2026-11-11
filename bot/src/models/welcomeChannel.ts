@@ -1,6 +1,14 @@
 import { Schema, model } from "mongoose";
 
-const welcomeChannelSchema = new Schema(
+interface IWelcomeChannel {
+  guildId: string;
+  channelId: string;
+  customMessage?: string;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+const welcomeChannelSchema = new Schema<IWelcomeChannel>(
   {
     guildId: {
       type: String,
@@ -21,4 +29,4 @@ const welcomeChannelSchema = new Schema(
   },
 );
 
-export default model("WelcomeChannel", welcomeChannelSchema, "WelcomeChannel");
+export default model<IWelcomeChannel>("WelcomeChannel", welcomeChannelSchema, "WelcomeChannel");

@@ -20,7 +20,7 @@ const data = new SlashCommandBuilder()
       .setRequired(true)
   )
 
-async function run(client: Client, interaction: ChatInputCommandInteraction) {
+async function run(_client: Client, interaction: ChatInputCommandInteraction) {
   const targetUser = interaction.options.getUser("user", true);
   
   await interaction.reply(`Hello, ${targetUser}!`);

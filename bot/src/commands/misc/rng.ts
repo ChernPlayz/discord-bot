@@ -26,7 +26,7 @@ const data = new SlashCommandBuilder()
       .setRequired(true)
   )
 
-async function run(client: Client, interaction: ChatInputCommandInteraction) {
+async function run(_client: Client, interaction: ChatInputCommandInteraction) {
   const lowestNum = interaction.options.getInteger("lowest_num", true);
   const highestNum = interaction.options.getInteger("highest_num", true);
 

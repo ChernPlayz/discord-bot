@@ -26,7 +26,7 @@ const data = new SlashCommandBuilder()
       .setRequired(true)
   )
 
-async function run(client: Client, interaction: ChatInputCommandInteraction) {
+async function run(_client: Client, interaction: ChatInputCommandInteraction) {
   const num1 = interaction.options.getNumber("first-number", true) ?? 0;
   const num2 = interaction.options.getNumber("second-number", true) ?? 0;
 

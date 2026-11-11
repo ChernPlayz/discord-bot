@@ -24,7 +24,7 @@ const data = new SlashCommandBuilder()
       .setDescription("The maximum percentage for gayness")
   )
 
-async function run(client: Client, interaction: ChatInputCommandInteraction) {
+async function run(_client: Client, interaction: ChatInputCommandInteraction) {
   const targetUser = interaction.options.getUser("user", true);
   const maxPercentage = interaction.options.getInteger("max-percentage");
 

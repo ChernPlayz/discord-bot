@@ -1,15 +1,37 @@
 {
   "compilerOptions": {
-    "target": "ES2022",
-    "module": "CommonJS",
-    "strict": true,
-    "noImplicitAny": true,
-    "declaration": false,
+    "target": "es2023",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "skipLibCheck": true,
-    "strictNullChecks": true,
+    "esModuleInterop": true,
     "resolveJsonModule": true,
+    "declaration": true,
+
+    // Strictness & Type Checking/Linting
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "allowUnusedLabels": false,
+    "noUncheckedSideEffectImports": true,
+    "noFallthroughCasesInSwitch": true,
+    "allowUnreachableCode": false,
+    "noUncheckedIndexedAccess": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "erasableSyntaxOnly": true,
+    "noImplicitOverride": true,
+
+    // Paths
+    "paths": {
+      "@/*": ["./src/*"]
+    },
     "rootDir": "./",
-    "outDir": "./dist"
+    "outDir": "./dist",
+
+    // JS
+    "allowJs": true,
+    "checkJs": true,
   },
   "include": [
     "src/**/*",

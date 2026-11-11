@@ -1,6 +1,6 @@
 import { ApplicationIntegrationType, ChatInputCommandInteraction, Client, EmbedBuilder, InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
-import DarkHistoryChannelCol from "../../models/darkHistoryChannel";
-import DarkHistoryLogsChannelCol from "../../models/darkHistoryLogsChannel";
+import DarkHistoryChannelCol from "@/models/darkHistoryChannel";
+import DarkHistoryLogsChannelCol from "@/models/darkHistoryLogsChannel";
 
 const data = new SlashCommandBuilder()
   .setName("dark-history")
@@ -24,7 +24,7 @@ const data = new SlashCommandBuilder()
       .setDescription("Any attachment with your dark history message")
   )
 
-async function run(client: Client, interaction: ChatInputCommandInteraction) {
+async function run(_client: Client, interaction: ChatInputCommandInteraction) {
   try {
     // Defer reply
     await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });

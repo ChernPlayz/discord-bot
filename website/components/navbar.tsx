@@ -7,10 +7,12 @@ import { useTheme } from "next-themes";
 import { DropdownMenu, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "./ui/dropdown-menu";
 import Link from "next/link";
 import { authClient, useSession } from "@/lib/auth/auth-client";
+import { useRouter } from "next/navigation";
 
 export default function Navbar() {
   const { setTheme } = useTheme();
   const { data: session } = useSession();
+  const router = useRouter();
 
   const handleDiscordLogin = async () => {
     await authClient.signIn.social({
@@ -23,7 +25,7 @@ export default function Navbar() {
     await authClient.signOut({
       fetchOptions: {
         onSuccess: () => {
-          window.location.href = "/"; // Redirect to "/" after logout successfully
+          router.push("/") // Redirect to "/" after logout successfully
         },
       },
     });

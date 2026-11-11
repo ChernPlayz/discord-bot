@@ -14,7 +14,7 @@ const data = new SlashCommandBuilder()
   )
   .setDefaultMemberPermissions(null)
 
-async function run(client: Client, interaction: ChatInputCommandInteraction) {
+async function run(_client: Client, interaction: ChatInputCommandInteraction) {
   const embed = new EmbedBuilder()
     .setTitle("Embed title")
     .setDescription("This is an embed description")

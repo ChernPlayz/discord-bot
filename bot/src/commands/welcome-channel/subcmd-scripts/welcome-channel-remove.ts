@@ -1,5 +1,5 @@
 import { ChatInputCommandInteraction, MessageFlags } from "discord.js";
-import WelcomeChannelCol from "../../../models/welcomeChannel";
+import WelcomeChannelCol from "@/models/welcomeChannel";
 
 export default async (interaction: ChatInputCommandInteraction) => {
   try {

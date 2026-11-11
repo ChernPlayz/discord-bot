@@ -1,9 +1,9 @@
 import { ChatInputCommandInteraction, Client, SlashCommandBuilder } from "discord.js";
-import { testServer } from "../../../config.json";
-import getLocalCommands from "../../utils/getLocalCommands";
-import getApplicationCommands from "../../utils/getApplicationCommands";
-import areCommandsDifferent from "../../utils/areCommandsDifferent";
-import clearGuildCommands from "../../utils/clearGuildCommands";
+import getLocalCommands from "@/utils/getLocalCommands";
+import getApplicationCommands from "@/utils/getApplicationCommands";
+import areCommandsDifferent from "@/utils/areCommandsDifferent";
+//import clearGuildCommands from "@/utils/clearGuildCommands";
+//import { testServer } from "@/../config.json";
 
 interface LocalCommand {
   data: SlashCommandBuilder;

@@ -1,19 +1,19 @@
-import mongoose, { Schema, Document, Types } from "mongoose";
+import { Schema, model } from "mongoose";
 
-export interface IInfraction extends Document {
+export interface IInfraction {
   caseId: number;
   infractionType: "BAN" | "KICK" | "MUTE" | "WARN";
   reason: string;
   moderatorId: string;
   duration?: number;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
-interface IModlogs extends Document {
+export interface IModlogs {
   guildId: string;
   userId: string;
-  infractions: Types.DocumentArray<IInfraction>;
+  infractions: IInfraction[];
 }
 
 const infractionSchema = new Schema<IInfraction>(
@@ -58,4 +58,4 @@ const modlogsSchema = new Schema<IModlogs>(
   },
 );
 
-export default mongoose.models.Modlogs || mongoose.model<IModlogs>("Modlogs", modlogsSchema, "Modlogs");
+export default model<IModlogs>("Modlogs", modlogsSchema, "Modlogs");

@@ -37,7 +37,7 @@ const data = new SlashCommandBuilder()
       )
   );
 
-async function run(client: Client, interaction: ChatInputCommandInteraction) {
+async function run(_client: Client, interaction: ChatInputCommandInteraction) {
   const subcommand = interaction.options.getSubcommand();
   if (subcommand === "setup") await modlogsChannelSetup(interaction);
   if (subcommand === "remove") await modlogsChannelRemove(interaction);

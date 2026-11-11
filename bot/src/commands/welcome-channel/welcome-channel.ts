@@ -42,7 +42,7 @@ const data = new SlashCommandBuilder()
       )
   );
 
-async function run(client: Client, interaction: ChatInputCommandInteraction) {
+async function run(_client: Client, interaction: ChatInputCommandInteraction) {
   const subcommand = interaction.options.getSubcommand();
   if (subcommand === "setup") await welcomeChannelSetup(interaction);
   if (subcommand === "remove") await welcomeChannelRemove(interaction);

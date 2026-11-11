@@ -1,8 +1,8 @@
 import { ApplicationIntegrationType, ChannelType, ChatInputCommandInteraction, Client, InteractionContextType, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
-import darkHistoryChannelSetup from "../darkHistory/subcmd-scripts/darkHistory-channel-setup";
-import darkHistoryChannelRemove from "../darkHistory/subcmd-scripts/darkHistory-channel-remove";
-import darkHistoryLogsChannelSetup from "../darkHistory/subcmd-scripts/darkHistoryLogs-channel-setup";
-import darkHistoryLogsChannelRemove from "../darkHistory/subcmd-scripts/darkHistoryLogs-channel-remove";
+import darkHistoryChannelSetup from "@/commands/darkHistory/subcmd-scripts/darkHistory-channel-setup";
+import darkHistoryChannelRemove from "@/commands/darkHistory/subcmd-scripts/darkHistory-channel-remove";
+import darkHistoryLogsChannelSetup from "@/commands/darkHistory/subcmd-scripts/darkHistoryLogs-channel-setup";
+import darkHistoryLogsChannelRemove from "@/commands/darkHistory/subcmd-scripts/darkHistoryLogs-channel-remove";
 
 const data = new SlashCommandBuilder()
   .setName("dark-history-config")
@@ -73,7 +73,7 @@ const data = new SlashCommandBuilder()
       )
   );
 
-async function run(client: Client, interaction: ChatInputCommandInteraction) {
+async function run(_client: Client, interaction: ChatInputCommandInteraction) {
   const subcmdGroup = interaction.options.getSubcommandGroup(false);
   const subcmd = interaction.options.getSubcommand();
 
