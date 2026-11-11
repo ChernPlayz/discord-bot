@@ -1,6 +1,7 @@
 stages:
   - test bot
   - build bot
+  - deploy bot
 
 variables:
   APP_VERSION: $CI_PIPELINE_IID
@@ -29,3 +30,13 @@ build bot:
     expire_in: 1 week
     paths:
       - bot/dist
+
+deploy bot:
+  stage: deploy bot
+  image: alpine:latest
+  needs: ["build bot"]
+  script:
+    - apk add curl
+    - curl -X POST "$RENDER_DEPLOY_HOOK_URL"
+  only:
+    - main
