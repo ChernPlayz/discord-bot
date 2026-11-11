@@ -6,9 +6,9 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc && tsc-alias",
-    "start": "node dist/src/index.js",
+    "start": "node dist/index.js",
     "lint": "tsc --noEmit",
-    "test": "tsx scripts/validate-commands.ts"
+    "test": "tsx src/scripts/validate-commands.ts"
   },
   "keywords": [],
   "author": "",

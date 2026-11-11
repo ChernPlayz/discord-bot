@@ -3,7 +3,7 @@ import { pathToFileURL } from "url";
 import getAllFiles from "@/utils/getAllFiles";
 
 async function validateCommands() {
-  const cmdsDir = path.join(__dirname, "../src/commands");
+  const cmdsDir = path.join(__dirname, "../commands");
   let hasErrors = false;
   let cmdCount = 0;
   let skippedCount = 0;
