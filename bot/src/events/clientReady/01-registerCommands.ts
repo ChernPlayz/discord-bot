@@ -16,7 +16,7 @@ interface LocalCommand {
 export default async (client: Client): Promise<void> => {
   try {
     const localCommands: LocalCommand[] = getLocalCommands();
-    const applicationCommands = await getApplicationCommands(client, testServer); // Add testServer for testing
+    const applicationCommands = await getApplicationCommands(client); // Add testServer for testing
     
     if (!applicationCommands) return;
     
