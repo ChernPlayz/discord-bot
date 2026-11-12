@@ -5,7 +5,7 @@ import express from "express";
 import eventHandler from "./handlers/eventHandler";
 import connectDB from "./lib/db";
 
-dotenv.config({ path: path.resolve(__dirname, "@/../.env.local") });
+dotenv.config({ path: path.resolve(__dirname, "../.env.local") });
 
 const client = new Client({
   intents: [

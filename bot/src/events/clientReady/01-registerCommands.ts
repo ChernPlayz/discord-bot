@@ -20,6 +20,19 @@ export default async (client: Client): Promise<void> => {
     
     if (!applicationCommands) return;
     
+    const localCommandNames = new Set(
+      localCommands
+        .filter((cmd) => !cmd.deleted)
+        .map((cmd) => cmd.data.toJSON().name)
+    );
+
+    for (const [, existingCmd] of applicationCommands.cache) {
+      if (!localCommandNames.has(existingCmd.name)) {
+        await applicationCommands.delete(existingCmd.id);
+        console.log(`Deleted stale command /${existingCmd.name}`);
+      }
+    }
+
     for (const localCommand of localCommands) {
       const localCommandData = localCommand.data.toJSON();
       if (!localCommandData) continue;
