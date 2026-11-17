@@ -19,7 +19,7 @@ export default function Navbar() {
     <nav className="bg-(--bg-secondary) text-(--text-primary) w-full flex justify-center items-center gap-2 px-16 py-4 border-b border-(--border-primary)">
       <Link href="/" className="flex gap-2 justify-center items-center mr-4 hover:text-(--accent-hover) active:text-(--accent-active) cursor-pointer transition-all">
         <Gamepad2 className="w-8 h-8"/>
-        <span className="text-xl font-['Isometra']">Chern's Bot</span>
+        <span className="text-xl font-['Isometra']">Chern&apos;s Bot</span>
       </Link>
       <div className="flex gap-4 items-center justify-center text-center mr-auto text-md">
         <Link href="https://discord.com/oauth2/authorize?client_id=1562285651213291540&permissions=8&integration_type=0&scope=bot" target="_blank" className="flex justify-center items-center gap-1 hover:text-(--accent-hover) active:text-(--accent-active) transition-all">

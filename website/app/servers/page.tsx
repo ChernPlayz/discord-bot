@@ -26,6 +26,12 @@ function getInitials(name: string) {
 }
 
 async function ServersList() {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (!session) redirect("/login");
+
   const mutualGuilds = await getMutualGuilds();
 
   if (mutualGuilds.length === 0) {
@@ -82,13 +88,7 @@ async function ServersList() {
   );
 }
 
-export default async function Servers() {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-
-  if (!session) redirect("/login");
-
+export default function Servers() {
   return (
     <div className="min-h-[calc(100dvh-65px)] p-16 bg-(--bg-primary)">
       <Suspense fallback={

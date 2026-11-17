@@ -2,8 +2,17 @@ import { auth } from "@/lib/auth/auth";
 import { getMutualGuilds } from "@/lib/discord/guilds";
 import { cookies, headers } from "next/headers"
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
-export default async function DashboardRootPage() {
+function DashboardRootSkeleton() {
+  return (
+    <>
+
+    </>
+  )
+}
+
+async function DashboardRootShell(): Promise<React.ReactNode> {
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -24,4 +33,12 @@ export default async function DashboardRootPage() {
 
   // If no servers, redirect to /servers
   redirect("/servers");
+}
+
+export default function DashboardRootPage() {
+  return (
+    <Suspense fallback={<DashboardRootSkeleton />}>
+      <DashboardRootShell />
+    </Suspense>
+  )
 }
