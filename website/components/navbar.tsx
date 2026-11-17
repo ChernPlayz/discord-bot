@@ -1,38 +1,22 @@
 "use client";
 
-import { Gamepad2, LayoutDashboard, LogOut, Moon, Plus, Sun } from "lucide-react";
+import { Gamepad2, LayoutDashboard, LogOut, MonitorCog, Moon, Plus, Server, Sun } from "lucide-react";
 import { Button } from "./ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar";
 import { useTheme } from "next-themes";
 import { DropdownMenu, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "./ui/dropdown-menu";
 import Link from "next/link";
-import { authClient, useSession } from "@/lib/auth/auth-client";
+import { useSession } from "@/lib/auth/auth-client";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 
 export default function Navbar() {
   const { setTheme } = useTheme();
   const { data: session } = useSession();
   const router = useRouter();
 
-  const handleDiscordLogin = async () => {
-    await authClient.signIn.social({
-      provider: "discord",
-      callbackURL: "/servers", // Redirect to "/servers" after login successfully
-    });
-  };
-
-  const handleSignOut = async () => {
-    await authClient.signOut({
-      fetchOptions: {
-        onSuccess: () => {
-          router.push("/") // Redirect to "/" after logout successfully
-        },
-      },
-    });
-  };
-
   return (
-    <nav className="bg-(--bg-primary) text-(--text-primary) w-full flex justify-center items-center gap-2 px-16 py-4 border-b border-(--border-primary)">
+    <nav className="bg-(--bg-secondary) text-(--text-primary) w-full flex justify-center items-center gap-2 px-16 py-4 border-b border-(--border-primary)">
       <Link href="/" className="flex gap-2 justify-center items-center mr-4 hover:text-(--accent-hover) active:text-(--accent-active) cursor-pointer transition-all">
         <Gamepad2 className="w-8 h-8"/>
         <span className="text-xl font-['Isometra']">Chern's Bot</span>
@@ -51,57 +35,97 @@ export default function Navbar() {
       {session?.user
         ? (
           // Logged in
-          <DropdownMenu>
-            <DropdownMenuTrigger>
-              <Avatar className="cursor-pointer hover:opacity-80 transition-all">
-                <AvatarImage 
-                  src={session.user.image || "#"} 
-                  alt={session.user.name || "User"}
-                  className="border-2 border-black rounded-full"
-                />
-                <AvatarFallback>{session.user.name?.charAt(0) || "?"}</AvatarFallback>
-              </Avatar>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-45 p-2 rounded-xl bg-neutral-700 border border-neutral-700 text-white shadow-xl">
-              <DropdownMenuGroup>
-                <DropdownMenuLabel className="px-2 py-1.5 text-base font-semibold truncate">
-                  {session.user.name}
-                </DropdownMenuLabel>
-              </DropdownMenuGroup>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer text-(--danger)">
-                <LogOut className="w-4 h-4" />
-                Sign Out
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <>
+            {/* PFP */}
+            <DropdownMenu>
+              <DropdownMenuTrigger>
+                <Avatar className="cursor-pointer hover:opacity-80 transition-all">
+                  <AvatarImage 
+                    src={session.user.image || "#"} 
+                    alt={session.user.name || "User"}
+                    className="border-2 border-black rounded-full"
+                  />
+                  <AvatarFallback>{session.user.name?.charAt(0) || "?"}</AvatarFallback>
+                </Avatar>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-45 p-2 rounded-xl bg-(--bg-secondary) border border-(--border-primary) text-(--text-primary) shadow-xl">
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel className="flex flex-col px-2 py-1.5">
+                    <span className="text-base font-semibold truncate">
+                      {session.user.name}
+                    </span>
+                    {session.user.username && (
+                      <span className="text-xs font-normal text-neutral-400 truncate">
+                        @{session.user.username}
+                      </span>
+                    )}
+                  </DropdownMenuLabel>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator className="bg-(--border-primary)" />
+                <DropdownMenuGroup className="flex flex-col gap-1 mt-2">
+                  <DropdownMenuItem
+                    onClick={() => router.push("/servers")}
+                    className="cursor-pointer text-(--text-primary) hover:bg-(--bg-hover) active:bg-(--bg-active)"
+                  >
+                    <Server className="w-4 h-4" />
+                    Servers
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => router.push("/logout")}
+                    className="cursor-pointer text-(--danger) hover:bg-(--bg-hover) active:bg-(--bg-active)"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    Logout
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </>
           )
         : (
           // Not logged in
           <Button 
-            onClick={handleDiscordLogin} 
-            className="text-lg text-black bg-(--accent-primary) p-4 cursor-pointer hover:bg-(--accent-hover) active:bg-(--accent-active)"
+            onClick={() => router.push("/login")} 
+            className="text-md text-white bg-(--blurple) border border-(--border-secondary) p-4 cursor-pointer hover:bg-(--bg-hover) active:bg-(--bg-active)"
           >
-            Login
+            <Image
+              src="/discord.svg"
+              alt="Discord logo"
+              width={20}
+              height={20}
+            />
+            <span>Login</span>
           </Button>
           )
       }
       {/* Theme Toggle Dropdown */}
       <DropdownMenu>
-        <DropdownMenuTrigger>
+        <DropdownMenuTrigger render={
           <Button variant="outline" size="icon" className="cursor-pointer">
             <Sun className="h-[1.2rem] w-[1.2rem] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
             <Moon className="absolute h-[1.2rem] w-[1.2rem] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
           </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => setTheme("light")} className="cursor-pointer">
+        }/>
+        <DropdownMenuContent align="end" className="w-20 p-2 rounded-xl bg-(--bg-secondary) border border-(--border-primary) text-(--text-primary) shadow-xl">
+          <DropdownMenuItem
+            onClick={() => setTheme("light")}
+            className="cursor-pointer text-(--text-primary) hover:bg-(--bg-hover) active:bg-(--bg-active)"
+          >
+            <Sun className="w-4 h-4" />
             Light
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setTheme("dark")} className="cursor-pointer">
+          <DropdownMenuItem
+            onClick={() => setTheme("dark")}
+            className="cursor-pointer text-(--text-primary) hover:bg-(--bg-hover) active:bg-(--bg-active)"
+          >
+            <Moon className="w-4 h-4" />
             Dark
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setTheme("system")} className="cursor-pointer">
+          <DropdownMenuItem
+            onClick={() => setTheme("system")}
+            className="cursor-pointer text-(--text-primary) hover:bg-(--bg-hover) active:bg-(--bg-active)"
+          >
+            <MonitorCog className="w-4 h-4" />
             System
           </DropdownMenuItem>
         </DropdownMenuContent>

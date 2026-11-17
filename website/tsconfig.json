@@ -1,26 +1,46 @@
 {
   "compilerOptions": {
-    "target": "ES2017",
+    "target": "es2023",
     "lib": ["dom", "dom.iterable", "esnext"],
-    "allowJs": true,
-    "skipLibCheck": true,
-    "strict": true,
-    "noEmit": true,
-    "esModuleInterop": true,
     "module": "esnext",
     "moduleResolution": "bundler",
+    "skipLibCheck": true,
+    "esModuleInterop": true,
     "resolveJsonModule": true,
+
+    "noEmit": true,
     "isolatedModules": true,
     "jsx": "react-jsx",
     "incremental": true,
+
+    // Strictness & Type Checking/Linting
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "allowUnusedLabels": false,
+    "noUncheckedSideEffectImports": true,
+    "noFallthroughCasesInSwitch": true,
+    "allowUnreachableCode": false,
+    "noUncheckedIndexedAccess": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "erasableSyntaxOnly": true,
+    "noImplicitOverride": true,
+
+    // JS
+    "allowJs": true,
+    "checkJs": true,
+
+    // Paths
+    "paths": {
+      "@/*": ["./*"]
+    },
+
+    // Plugins
     "plugins": [
       {
         "name": "next"
       }
     ],
-    "paths": {
-      "@/*": ["./*"]
-    }
   },
   "include": [
     "next-env.d.ts",
@@ -30,5 +50,7 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": [
+    "node_modules"
+  ]
 }

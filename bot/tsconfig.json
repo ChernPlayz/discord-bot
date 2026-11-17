@@ -1,13 +1,12 @@
 {
   "compilerOptions": {
     "target": "es2023",
+    "lib": ["ES2023"],
     "module": "nodenext",
     "moduleResolution": "nodenext",
-    "lib": ["ES2023"],
     "skipLibCheck": true,
     "esModuleInterop": true,
     "resolveJsonModule": true,
-    "declaration": false,
 
     // Strictness & Type Checking/Linting
     "strict": true,
@@ -22,16 +21,16 @@
     "erasableSyntaxOnly": true,
     "noImplicitOverride": true,
 
+    // JS
+    "allowJs": true,
+    "checkJs": true,
+
     // Paths
     "paths": {
       "@/*": ["./src/*"]
     },
     "rootDir": "./src",
     "outDir": "./dist",
-
-    // JS
-    "allowJs": true,
-    "checkJs": true,
   },
   "include": [
     "src/**/*",
