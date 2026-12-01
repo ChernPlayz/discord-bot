@@ -25,7 +25,15 @@ function getInitials(name: string) {
     .toUpperCase();
 }
 
-async function ServersList() {
+function ServersPageSkeleton() {
+  return (
+    <div className="min-h-[calc(100dvh-65px)] p-16 flex justify-center items-center bg(--bg-primary)">
+      <p className="text-center text-2xl">Loading servers<TrailingDots /></p>
+    </div>
+  )
+}
+
+async function ServersPageShell() {
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -88,15 +96,11 @@ async function ServersList() {
   );
 }
 
-export default function Servers() {
+export default function ServersPage() {
   return (
     <div className="min-h-[calc(100dvh-65px)] p-16 bg-(--bg-primary)">
-      <Suspense fallback={
-        <p className="text-center text-2xl">
-          Loading servers<TrailingDots />
-        </p>
-      }>
-        <ServersList />
+      <Suspense fallback={<ServersPageSkeleton />}>
+        <ServersPageShell />
       </Suspense>
     </div>
   )

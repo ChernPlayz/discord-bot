@@ -51,7 +51,7 @@ async function DashboardShell({ children, params }: LayoutProps<"/dashboard/[gui
         currentGuild={currentGuild}
         mutualGuilds={mutualGuilds}
       />
-      <main className="bg-(--bg-primary) flex-1 p-6">
+      <main className="bg-(--bg-primary) flex-1 p-8">
         {children}
       </main>
     </>

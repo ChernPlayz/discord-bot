@@ -1,5 +1,7 @@
 export default function SettingsPage() {
   return (
-    <p>Settings page</p>
+    <div className="">
+      <p>Settings page</p>
+    </div>
   )
 }

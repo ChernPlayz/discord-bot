@@ -1,40 +1,53 @@
 {
   "compilerOptions": {
+    // Environment
     "target": "es2023",
-    "lib": ["dom", "dom.iterable", "esnext"],
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "skipLibCheck": true,
-    "esModuleInterop": true,
-    "resolveJsonModule": true,
-
-    "noEmit": true,
-    "isolatedModules": true,
+    "lib": ["DOM", "DOM.Iterable", "ESNext"],
     "jsx": "react-jsx",
+
+    // Project
     "incremental": true,
 
-    // Strictness & Type Checking/Linting
-    "strict": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "allowUnusedLabels": false,
+    // Modules
+    "module": "esnext",
+    "moduleResolution": "bundler",
     "noUncheckedSideEffectImports": true,
-    "noFallthroughCasesInSwitch": true,
-    "allowUnreachableCode": false,
-    "noUncheckedIndexedAccess": true,
-    "noPropertyAccessFromIndexSignature": true,
-    "erasableSyntaxOnly": true,
-    "noImplicitOverride": true,
-
-    // JS
-    "allowJs": true,
-    "checkJs": true,
-
-    // Paths
+    "resolveJsonModule": true,
     "paths": {
       "@/*": ["./*"]
     },
 
+    // Completeness
+    "skipLibCheck": true,
+
+    // Emit
+    "noEmit": true,
+
+    // Interop constraints
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "erasableSyntaxOnly": true,
+    "isolatedModules": true,
+
+    // Type checking
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "allowUnusedLabels": false,
+    "allowUnreachableCode": false,
+
+    // Output formatting
+    "noErrorTruncation": true,
+
+    // JS support
+    "allowJs": true,
+    "checkJs": true,
+    
     // Plugins
     "plugins": [
       {

@@ -20,14 +20,13 @@ export default function Home() {
         <div className="container mx-auto flex gap-16">
           <Card className="bg-(--card-primary) rounded-xl p-6 shadow-md transition-all">
             <CardContent>
-
+              
             </CardContent>
             <CardFooter>
               <p>Some description</p>
             </CardFooter>
           </Card>
         </div>
-        
       </section>
     </div>
   );

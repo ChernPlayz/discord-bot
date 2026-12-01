@@ -1,3 +1,4 @@
+import TrailingDots from "@/components/trailing-dots";
 import { auth } from "@/lib/auth/auth";
 import { getMutualGuilds } from "@/lib/discord/guilds";
 import { cookies, headers } from "next/headers"
@@ -6,9 +7,9 @@ import { Suspense } from "react";
 
 function DashboardRootSkeleton() {
   return (
-    <>
-
-    </>
+    <div className="min-h-[calc(100dvh-65px)] p-16 flex justify-center items-center bg(--bg-primary)">
+      <p className="text-center text-2xl">Redirecting to dashboard<TrailingDots /></p>
+    </div>
   )
 }
 
