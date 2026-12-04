@@ -1,6 +1,6 @@
+import path from "node:path";
 import { Client, IntentsBitField } from "discord.js";
 import dotenv from "dotenv";
-import path from "path";
 import express from "express";
 import eventHandler from "./handlers/eventHandler";
 import connectDB from "./lib/db";
@@ -29,7 +29,7 @@ app.listen(PORT, () => {
   console.log(`Listening on port ${PORT}: https://localhost:${PORT}`);
 });
 
-(async (): Promise<void> => {
+void (async (): Promise<void> => {
   try {
     await connectDB();
     console.log("Connected to DB");
@@ -37,7 +37,6 @@ app.listen(PORT, () => {
     eventHandler(client);
 
     await client.login(process.env["DISCORD_BOT_TOKEN"]);
-
   } catch (error) {
     console.error(`Error: ${error}`);
   }

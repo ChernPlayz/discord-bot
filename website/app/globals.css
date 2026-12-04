@@ -13,11 +13,11 @@
 
   --bg-primary: rgb(250, 250, 250);
   --bg-secondary: rgb(245, 245, 245);
-  --bg-hover: rgba(230, 230, 230, .9);
+  --bg-hover: rgba(230, 230, 230, 0.9);
   --bg-active: rgb(210, 210, 210);
 
   --card-primary: #fff;
-  --card-secondary: rgba(240, 240, 240, .9);
+  --card-secondary: rgba(240, 240, 240, 0.9);
 
   --border-primary: #c6bfbf;
   --border-secondary: #333;

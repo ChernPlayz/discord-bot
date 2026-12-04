@@ -1,4 +1,5 @@
-import { ChatInputCommandInteraction, MessageFlags } from "discord.js";
+import type { ChatInputCommandInteraction } from "discord.js";
+import { MessageFlags } from "discord.js";
 import WelcomeChannelCol from "@/models/welcomeChannel";
 
 export default async (interaction: ChatInputCommandInteraction) => {
@@ -20,7 +21,9 @@ export default async (interaction: ChatInputCommandInteraction) => {
     });
 
     if (channelExistsInDB) {
-      await interaction.editReply(`<#${channelExistsInDB.channelId}> has already been configured as welcome channel.`);
+      await interaction.editReply(
+        `<#${channelExistsInDB.channelId}> has already been configured as welcome channel.`,
+      );
       return;
     }
 
@@ -31,15 +34,13 @@ export default async (interaction: ChatInputCommandInteraction) => {
         channelId: targetChannel.id,
         customMessage: customMsg ?? undefined,
       });
-      await interaction.editReply(`Configured ${targetChannel} to receive welcome messages.`);
-
+      await interaction.editReply(`Configured <#${targetChannel.id}> to receive welcome messages.`);
     } catch (error) {
       await interaction.editReply(`Database error. Please try again in a moment.`);
       console.error(`DB error in ${__filename}:\n${error}`);
     }
-
   } catch (error) {
     console.error(`There was an error when setting up welcome channel: ${error}`);
     await interaction.editReply("There was an error trying to set up welcome channel.");
   }
-}
+};

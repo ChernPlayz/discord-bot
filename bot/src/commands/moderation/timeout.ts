@@ -1,35 +1,40 @@
-import { ApplicationIntegrationType, ChatInputCommandInteraction, Client, EmbedBuilder, InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
-import ModlogsCol, { IInfraction } from "@/models/modlogs";
-import ModlogsChannelCol from "@/models/modlogsChannel";
+import type { ChatInputCommandInteraction, Client } from "discord.js";
+import {
+  ApplicationIntegrationType,
+  EmbedBuilder,
+  InteractionContextType,
+  MessageFlags,
+  PermissionFlagsBits,
+  SlashCommandBuilder,
+} from "discord.js";
 import ms, { type StringValue } from "ms";
+import type { IInfraction } from "@/models/modlogs";
+import ModlogsCol from "@/models/modlogs";
+import ModlogsChannelCol from "@/models/modlogsChannel";
 
 const data = new SlashCommandBuilder()
   .setName("timeout")
   .setDescription("Timeout a member from the server")
-  .setIntegrationTypes(
-    ApplicationIntegrationType.GuildInstall
-  )
-  .setContexts(
-    InteractionContextType.Guild
-  )
+  .setIntegrationTypes(ApplicationIntegrationType.GuildInstall)
+  .setContexts(InteractionContextType.Guild)
   .setDefaultMemberPermissions(PermissionFlagsBits.MuteMembers)
   .addUserOption((option) =>
-    option
-      .setName("member")
-      .setDescription("The member to timeout")
-      .setRequired(true)
+    option.setName("member").setDescription("The member to timeout").setRequired(true),
   )
   .addStringOption((option) =>
     option
       .setName("duration")
       .setDescription("Timeout duration (30m, 1h, 1 day)")
-      .setRequired(true)
+      .setRequired(true),
   )
-  .addStringOption((option) =>
-    option
-      .setName("reason")
-      .setDescription("The reason for timeout")
-  )
+  .addStringOption((option) => option.setName("reason").setDescription("The reason for timeout"));
+
+const DURATION_REGEX =
+  /^(-?(?:\d+)?\.?\d+)\s*(milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|years?|yrs?|y)?$/i;
+
+function isStringValue(value: string): value is StringValue {
+  return DURATION_REGEX.test(value.trim());
+}
 
 async function run(_client: Client, interaction: ChatInputCommandInteraction) {
   try {
@@ -40,8 +45,8 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
 
     // Get options
     const targetUser = interaction.options.getUser("member", true);
-    const duration = (interaction.options.getString("duration", true) || "1w") as StringValue;
-    const reason= interaction.options.getString("reason") || "No reason provided";
+    const rawDuration = interaction.options.getString("duration", true);
+    const reason = interaction.options.getString("reason") || "No reason provided";
 
     // Get guild
     const guild = interaction.guild;
@@ -53,7 +58,9 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
     });
 
     if (!modlogsChannelDoc) {
-      await interaction.editReply("This server has not been configured with modlogs channel yet. Please use /modlogs-channel setup");
+      await interaction.editReply(
+        "This server has not been configured with modlogs channel yet. Please use /modlogs-channel setup",
+      );
       return;
     }
 
@@ -79,35 +86,49 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
 
     // Check role hierarchies
     const targetRolePos = targetMember.roles.highest.position; // Highest role of the user
-    
+
     const executor = await guild.members.fetch(interaction.user.id); // Get interaction.user
     const executorRolePos = executor.roles.highest.position; // Highest role of user running this cmd
-    
+
     const me = guild.members.me || (await guild.members.fetchMe()); // Get bot
     const botRolePos = me.roles.highest.position; // Highest role of the bot
 
     // Check if bot's role is high enough
     if (targetRolePos >= botRolePos && targetRolePos > 0) {
-      await interaction.editReply("I can't timeout that user because they have the same/higher role than me.");
+      await interaction.editReply(
+        "I can't timeout that user because they have the same/higher role than me.",
+      );
       return;
     }
 
     // Check if not server owner && interaction.user's role is high enough
     const isExecutorOwner = executor.id === ownerId;
     if (!isExecutorOwner && targetRolePos >= executorRolePos) {
-      await interaction.editReply("You can't timeout that user because they have the same/higher role than you.");
+      await interaction.editReply(
+        "You can't timeout that user because they have the same/higher role than you.",
+      );
       return;
     }
 
     // Check duration input
-    const msDuration = ms(duration);
-    if (isNaN(msDuration)) {
+    if (!isStringValue(rawDuration)) {
+      await interaction.editReply(
+        "Please provide a valid duration (e.g. `10m`, `1h`, `1d`, `1w`).",
+      );
+      return;
+    }
+
+    const msDuration = ms(rawDuration);
+
+    if (Number.isNaN(msDuration)) {
       await interaction.editReply("Please provide a valid timeout duration");
       return;
     }
 
     if (msDuration < 5000 || msDuration > 2.419e9) {
-      await interaction.editReply("Timeout duration cannot be less than 5 seconds or more than 28 days");
+      await interaction.editReply(
+        "Timeout duration cannot be less than 5 seconds or more than 28 days",
+      );
       return;
     }
 
@@ -135,7 +156,8 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
       });
 
       if (userRecordDoc && userRecordDoc.infractions.length > 0) {
-        currentCaseId = Math.max(...userRecordDoc.infractions.map((i: IInfraction) => i.caseId)) + 1
+        currentCaseId =
+          Math.max(...userRecordDoc.infractions.map((i: IInfraction) => i.caseId)) + 1;
       }
 
       await ModlogsCol.findOneAndUpdate(
@@ -159,14 +181,13 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
           returnDocument: "after",
         },
       );
-      
     } catch (error) {
       console.error(`Failed to save to DB [mute]: ${error}`);
     }
 
     // Send msg to modlogs channel
     const modlogsChannel = await guild.channels.fetch(modlogsChannelDoc.channelId);
-    
+
     if (modlogsChannel && modlogsChannel.isTextBased()) {
       const timeoutEmbed = new EmbedBuilder()
         .setTitle(`Member Timed Out | Case #${currentCaseId}`)
@@ -196,7 +217,6 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
 
     // Final reply message
     await interaction.editReply(finalMsg);
-
   } catch (error) {
     console.error(`There was an error when timeout: ${error}`);
     await interaction.editReply("There was an error trying to timeout this user.");
@@ -206,4 +226,4 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
 export default {
   data,
   run,
-}
+};

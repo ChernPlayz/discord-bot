@@ -1,4 +1,4 @@
-import { Client } from "discord.js";
+import type { Client } from "discord.js";
 
 export default async (client: Client, guildId: string): Promise<void> => {
   try {
@@ -11,8 +11,7 @@ export default async (client: Client, guildId: string): Promise<void> => {
 
     await guild.commands.set([]);
     console.log(`Successfully wiped all duplicate guild commands from server: ${guildId}`);
-
   } catch (error) {
     console.error(`Failed to clear guild commands: ${error}`);
   }
-}
+};

@@ -1,28 +1,27 @@
-import { ApplicationIntegrationType, ChatInputCommandInteraction, Client, EmbedBuilder, InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
+import type { ChatInputCommandInteraction, Client } from "discord.js";
+import {
+  ApplicationIntegrationType,
+  EmbedBuilder,
+  InteractionContextType,
+  MessageFlags,
+  PermissionFlagsBits,
+  SlashCommandBuilder,
+} from "discord.js";
 import DarkHistoryChannelCol from "@/models/darkHistoryChannel";
 import DarkHistoryLogsChannelCol from "@/models/darkHistoryLogsChannel";
 
 const data = new SlashCommandBuilder()
   .setName("dark-history")
   .setDescription("Sends a dark history")
-  .setIntegrationTypes(
-    ApplicationIntegrationType.GuildInstall
-  )
-  .setContexts(
-    InteractionContextType.Guild
-  )
+  .setIntegrationTypes(ApplicationIntegrationType.GuildInstall)
+  .setContexts(InteractionContextType.Guild)
   .setDefaultMemberPermissions(PermissionFlagsBits.ViewChannel)
   .addStringOption((option) =>
-    option
-      .setName("message")
-      .setDescription("Your dark history message")
-      .setRequired(true)
+    option.setName("message").setDescription("Your dark history message").setRequired(true),
   )
   .addAttachmentOption((option) =>
-    option
-      .setName("attachment")
-      .setDescription("Any attachment with your dark history message")
-  )
+    option.setName("attachment").setDescription("Any attachment with your dark history message"),
+  );
 
 async function run(_client: Client, interaction: ChatInputCommandInteraction) {
   try {
@@ -44,12 +43,16 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
     ]);
 
     if (!darkHistoryChannelDoc) {
-      await interaction.editReply("This server has not been configured with dark history channel yet.\nPlease use `/dark-history-config channel setup`");
+      await interaction.editReply(
+        "This server has not been configured with dark history channel yet.\nPlease use `/dark-history-config channel setup`",
+      );
       return;
     }
 
     if (!darkHistoryLogsChannelDoc) {
-      await interaction.editReply("This server has not been configured with dark history logs channel yet.\nPlease use `/dark-history-config logs setup`");
+      await interaction.editReply(
+        "This server has not been configured with dark history logs channel yet.\nPlease use `/dark-history-config logs setup`",
+      );
       return;
     }
 
@@ -59,11 +62,16 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
       guild.channels.fetch(darkHistoryLogsChannelDoc.channelId),
     ]);
 
-    if (darkHistoryChannel && darkHistoryChannel.isTextBased() && darkHistoryLogsChannel && darkHistoryLogsChannel.isTextBased()) {
+    if (
+      darkHistoryChannel &&
+      darkHistoryChannel.isTextBased() &&
+      darkHistoryLogsChannel &&
+      darkHistoryLogsChannel.isTextBased()
+    ) {
       // Send dark history embed
       const darkHistoryEmbed = new EmbedBuilder()
         .setTitle(`Dark History by ???`)
-        .setDescription(`${message}`)
+        .setDescription(message)
         .setColor("#41424C")
         .setTimestamp();
 
@@ -73,19 +81,17 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
         darkHistoryEmbed.addFields({
           name: "Attachment:",
           value: `[${attachment?.name}](${attachment?.url})`,
-        })
+        });
       }
 
       const darkHistoryLogsEmbed = new EmbedBuilder()
         .setTitle(`Dark History Logged`)
-        .setDescription(`${message}`)
+        .setDescription(message)
         .setColor("#5865F2")
-        .addFields(
-          {
-            name: "Sender:",
-            value: `${interaction.user} \`${interaction.user.id}\``,
-          },
-        )
+        .addFields({
+          name: "Sender:",
+          value: `${interaction.user} \`${interaction.user.id}\``,
+        })
         .setTimestamp();
 
       if (attachment) {
@@ -99,9 +105,8 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
       await darkHistoryLogsChannel.send({ embeds: [darkHistoryLogsEmbed] });
 
       // Final reply message
-      await interaction.editReply("Your dark history has been sent anonymously.")
+      await interaction.editReply("Your dark history has been sent anonymously.");
     }
-
   } catch (error) {
     console.error(`There was an error when sending dark history: ${error}`);
     await interaction.editReply("There was an error trying to send dark history.");
@@ -111,4 +116,4 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
 export default {
   data,
   run,
-}
+};

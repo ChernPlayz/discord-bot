@@ -6,12 +6,20 @@ const mongooseInstance = await connectDB();
 const client = mongooseInstance.connection.getClient();
 const db = client.db();
 
+function requireEnv(name: string): string {
+  const value = process.env[name];
+  if (!value) {
+    throw new Error(`Missing required environment variable: ${name}`);
+  }
+  return value;
+}
+
 export const auth = betterAuth({
   database: mongodbAdapter(db, { client }),
   socialProviders: {
     discord: {
-      clientId: process.env["DISCORD_CLIENT_ID"] as string,
-      clientSecret: process.env["DISCORD_CLIENT_SECRET"] as string,
+      clientId: requireEnv("DISCORD_CLIENT_ID"),
+      clientSecret: requireEnv("DISCORD_CLIENT_SECRET"),
       scope: ["identify", "email", "guilds"],
       mapProfileToUser: (profile) => {
         return {

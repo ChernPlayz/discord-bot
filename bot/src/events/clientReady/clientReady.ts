@@ -1,4 +1,5 @@
-import { Client, ActivityType } from "discord.js";
+import type { Client } from "discord.js";
+import { ActivityType } from "discord.js";
 
 interface BotStatus {
   name: string;
@@ -24,11 +25,11 @@ const status: BotStatus[] = [
 
 export default (client: Client): void => {
   console.log(`${client.user?.username} is online`);
-  
+
   setInterval(() => {
     const randomStatusIndex: number = Math.floor(Math.random() * status.length);
     const randomStatus: BotStatus = status[randomStatusIndex]!;
 
     client.user?.setActivity(randomStatus);
-  }, 10000)
-}
+  }, 10000);
+};

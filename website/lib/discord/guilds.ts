@@ -1,6 +1,6 @@
+import { headers } from "next/headers";
 import { cache } from "react";
 import { auth } from "../auth/auth";
-import { headers } from "next/headers";
 
 export interface DiscordGuild {
   id: string;
@@ -58,10 +58,7 @@ const MANAGE_GUILD = BigInt(0x20); // 32 (Manage Server permission)
 const ADMINISTRATOR = BigInt(0x8); // 8 (Administrator permission)
 
 export const getMutualGuilds = cache(async (): Promise<DiscordGuild[]> => {
-  const [userGuilds, botGuilds] = await Promise.all([
-    getUserGuilds(),
-    getBotGuilds(),
-  ]);
+  const [userGuilds, botGuilds] = await Promise.all([getUserGuilds(), getBotGuilds()]);
 
   const botGuildIds = new Set(botGuilds.map((guild) => guild.id));
 
@@ -71,7 +68,7 @@ export const getMutualGuilds = cache(async (): Promise<DiscordGuild[]> => {
       guild.owner ||
       (perms & MANAGE_GUILD) === MANAGE_GUILD ||
       (perms & ADMINISTRATOR) === ADMINISTRATOR;
-    
+
     return canManage && botGuildIds.has(guild.id);
   });
 });

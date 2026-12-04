@@ -44,18 +44,16 @@ const infractionSchema = new Schema<IInfraction>(
   },
 );
 
-const modlogsSchema = new Schema<IModlogs>(
-  {
-    guildId: {
-      type: String,
-      required: true,
-    },
-    userId: {
-      type: String,
-      required: true,
-    },
-    infractions: [infractionSchema],
+const modlogsSchema = new Schema<IModlogs>({
+  guildId: {
+    type: String,
+    required: true,
   },
-);
+  userId: {
+    type: String,
+    required: true,
+  },
+  infractions: [infractionSchema],
+});
 
 export default model<IModlogs>("Modlogs", modlogsSchema, "Modlogs");

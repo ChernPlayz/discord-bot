@@ -1,31 +1,34 @@
-import { ApplicationIntegrationType, ChatInputCommandInteraction, Client, EmbedBuilder, InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
-import ModlogsCol, { IInfraction } from "@/models/modlogs";
+import type { ChatInputCommandInteraction, Client } from "discord.js";
+import {
+  ApplicationIntegrationType,
+  EmbedBuilder,
+  InteractionContextType,
+  MessageFlags,
+  PermissionFlagsBits,
+  SlashCommandBuilder,
+} from "discord.js";
+import type { IInfraction } from "@/models/modlogs";
+import ModlogsCol from "@/models/modlogs";
 import ModlogsChannelCol from "@/models/modlogsChannel";
 
 const data = new SlashCommandBuilder()
   .setName("clearwarns")
   .setDescription("Clear all warnings of a member")
-  .setIntegrationTypes(
-    ApplicationIntegrationType.GuildInstall,
-  )
-  .setContexts(
-    InteractionContextType.Guild,
-  )
+  .setIntegrationTypes(ApplicationIntegrationType.GuildInstall)
+  .setContexts(InteractionContextType.Guild)
   .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
   .addUserOption((option) =>
     option
       .setName("member")
       .setDescription("The member to clear all warnings from")
-      .setRequired(true)
+      .setRequired(true),
   )
   .addStringOption((option) =>
-    option
-      .setName("reason")
-      .setDescription("The reason for clearing all warnings")
-  )
+    option.setName("reason").setDescription("The reason for clearing all warnings"),
+  );
 
 async function run(_client: Client, interaction: ChatInputCommandInteraction) {
-  try{
+  try {
     // Defer reply
     await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
 
@@ -43,7 +46,9 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
     });
 
     if (!modlogsChannelDoc) {
-      await interaction.editReply("This server has not been configured with modlogs channel yet. Please use /modlogs-channel setup");
+      await interaction.editReply(
+        "This server has not been configured with modlogs channel yet. Please use /modlogs-channel setup",
+      );
       return;
     }
 
@@ -71,7 +76,9 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
       return;
     }
 
-    const warnings = userRecordDoc.infractions.filter((infraction: IInfraction) => infraction.infractionType === "WARN");
+    const warnings = userRecordDoc.infractions.filter(
+      (infraction: IInfraction) => infraction.infractionType === "WARN",
+    );
     const warningsCount = warnings.length;
 
     if (warningsCount === 0) {
@@ -81,14 +88,14 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
 
     // Filter out all "WARN" objects
     userRecordDoc.infractions = userRecordDoc.infractions.filter(
-      (infraction: IInfraction) => infraction.infractionType !== "WARN"
+      (infraction: IInfraction) => infraction.infractionType !== "WARN",
     );
 
     await userRecordDoc.save();
 
     // Send msg to modlogs channel
     const modlogsChannel = await guild.channels.fetch(modlogsChannelDoc.channelId);
-    
+
     if (modlogsChannel && modlogsChannel.isTextBased()) {
       const clearWarnsEmbed = new EmbedBuilder()
         .setTitle(`All Warnings Cleared`)
@@ -113,8 +120,9 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
     }
 
     // Final reply message
-    await interaction.editReply(`Successfully cleared ${warningsCount} warnings from ${targetUser}.`)
-
+    await interaction.editReply(
+      `Successfully cleared ${warningsCount} warnings from ${targetUser}.`,
+    );
   } catch (error) {
     console.error(`There was an error when clearing all warnings: ${error}`);
     await interaction.editReply("There was an error trying to clear all warnings from this user.");
@@ -124,4 +132,4 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
 export default {
   data,
   run,
-}
+};

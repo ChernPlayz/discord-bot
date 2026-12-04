@@ -1,28 +1,26 @@
-import { ApplicationIntegrationType, ChatInputCommandInteraction, Client, EmbedBuilder, InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
-import ModlogsCol, { IInfraction } from "@/models/modlogs";
+import type { ChatInputCommandInteraction, Client } from "discord.js";
+import {
+  ApplicationIntegrationType,
+  EmbedBuilder,
+  InteractionContextType,
+  MessageFlags,
+  PermissionFlagsBits,
+  SlashCommandBuilder,
+} from "discord.js";
+import type { IInfraction } from "@/models/modlogs";
+import ModlogsCol from "@/models/modlogs";
 import ModlogsChannelCol from "@/models/modlogsChannel";
 
 const data = new SlashCommandBuilder()
   .setName("ban")
   .setDescription("Bans a member from the server")
-  .setIntegrationTypes(
-    ApplicationIntegrationType.GuildInstall
-  )
-  .setContexts(
-    InteractionContextType.Guild
-  )
+  .setIntegrationTypes(ApplicationIntegrationType.GuildInstall)
+  .setContexts(InteractionContextType.Guild)
   .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers)
   .addUserOption((option) =>
-    option
-      .setName("member")
-      .setDescription("The member to ban")
-      .setRequired(true)
+    option.setName("member").setDescription("The member to ban").setRequired(true),
   )
-  .addStringOption((option) =>
-    option
-      .setName("reason")
-      .setDescription("The reason for banning")
-  )
+  .addStringOption((option) => option.setName("reason").setDescription("The reason for banning"));
 
 async function run(_client: Client, interaction: ChatInputCommandInteraction) {
   try {
@@ -43,7 +41,9 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
     });
 
     if (!modlogsChannelDoc) {
-      await interaction.editReply("This server has not been configured with modlogs channel yet. Please use /modlogs-channel setup");
+      await interaction.editReply(
+        "This server has not been configured with modlogs channel yet. Please use /modlogs-channel setup",
+      );
       return;
     }
 
@@ -69,23 +69,27 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
 
     // Check role hierarchies
     const targetRolePos = targetMember.roles.highest.position; // Highest role of the user
-    
+
     const executor = await guild.members.fetch(interaction.user.id); // Get interaction.user
     const executorRolePos = executor.roles.highest.position; // Highest role of user running this cmd
-    
+
     const me = guild.members.me || (await guild.members.fetchMe()); // Get bot
     const botRolePos = me.roles.highest.position; // Highest role of the bot
 
     // Check if bot's role is high enough
     if (targetRolePos >= botRolePos && targetRolePos > 0) {
-      await interaction.editReply("I can't ban that user because they have the same/higher role than me.");
+      await interaction.editReply(
+        "I can't ban that user because they have the same/higher role than me.",
+      );
       return;
     }
 
     // Check if not server owner && interaction.user's role is high enough
     const isExecutorOwner = executor.id === ownerId;
     if (!isExecutorOwner && targetRolePos >= executorRolePos) {
-      await interaction.editReply("You can't ban that user because they have the same/higher role than you.");
+      await interaction.editReply(
+        "You can't ban that user because they have the same/higher role than you.",
+      );
       return;
     }
 
@@ -102,7 +106,8 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
       });
 
       if (userRecordDoc && userRecordDoc.infractions.length > 0) {
-        currentCaseId = Math.max(...userRecordDoc.infractions.map((i: IInfraction) => i.caseId)) + 1
+        currentCaseId =
+          Math.max(...userRecordDoc.infractions.map((i: IInfraction) => i.caseId)) + 1;
       }
 
       await ModlogsCol.findOneAndUpdate(
@@ -125,14 +130,13 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
           returnDocument: "after",
         },
       );
-      
     } catch (error) {
       console.error(`Failed to save to DB [ban]: ${error}`);
     }
 
     // Send msg to modlogs channel
     const modlogsChannel = await guild.channels.fetch(modlogsChannelDoc.channelId);
-    
+
     if (modlogsChannel && modlogsChannel.isTextBased()) {
       const banEmbed = new EmbedBuilder()
         .setTitle(`Member Banned | Case #${currentCaseId}`)
@@ -158,7 +162,6 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
 
     // Final reply message
     await interaction.editReply(`${targetUser} was banned from the server\nReason: ${reason}`);
-
   } catch (error) {
     console.error(`There was an error when banning: ${error}`);
     await interaction.editReply("There was an error trying to ban this user.");
@@ -168,4 +171,4 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
 export default {
   data,
   run,
-}
+};

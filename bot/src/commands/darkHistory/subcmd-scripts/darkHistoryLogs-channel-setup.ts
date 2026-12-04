@@ -1,5 +1,6 @@
-import { ChatInputCommandInteraction, MessageFlags } from "discord.js";
-import DarkHistoryLogsChannelCol from "@/models/darkHistoryLogsChannel"
+import type { ChatInputCommandInteraction } from "discord.js";
+import { MessageFlags } from "discord.js";
+import DarkHistoryLogsChannelCol from "@/models/darkHistoryLogsChannel";
 
 export default async (interaction: ChatInputCommandInteraction) => {
   try {
@@ -19,7 +20,9 @@ export default async (interaction: ChatInputCommandInteraction) => {
     });
 
     if (channelExistsInDB) {
-      await interaction.editReply(`<#${channelExistsInDB.channelId}> has already been configured as welcome channel.`);
+      await interaction.editReply(
+        `<#${channelExistsInDB.channelId}> has already been configured as welcome channel.`,
+      );
       return;
     }
 
@@ -29,15 +32,13 @@ export default async (interaction: ChatInputCommandInteraction) => {
         guildId: guild.id,
         channelId: targetChannel.id,
       });
-      await interaction.editReply(`Configured ${targetChannel} to send dark history embeds.`);
-
+      await interaction.editReply(`Configured <#${targetChannel.id}> to send dark history embeds.`);
     } catch (error) {
       await interaction.editReply(`Database error. Please try again in a moment.`);
       console.error(`DB error in ${__filename}:\n${error}`);
     }
-
   } catch (error) {
     console.error(`There was an error when setting up dark history channel: ${error}`);
     await interaction.editReply("There was an error trying to set up dark history channel.");
   }
-}
+};

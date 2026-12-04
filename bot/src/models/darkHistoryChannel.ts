@@ -24,4 +24,8 @@ const darkHistoryChannelSchema = new Schema<IDarkHistoryChannel>(
   },
 );
 
-export default model<IDarkHistoryChannel>("DarkHistoryChannel", darkHistoryChannelSchema, "DarkHistoryChannel");
+export default model<IDarkHistoryChannel>(
+  "DarkHistoryChannel",
+  darkHistoryChannelSchema,
+  "DarkHistoryChannel",
+);

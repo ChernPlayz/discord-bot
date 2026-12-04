@@ -1,30 +1,36 @@
-import { ApplicationIntegrationType, ChatInputCommandInteraction, Client, InteractionContextType, MessageFlags, SlashCommandBuilder } from "discord.js";
+import type { ChatInputCommandInteraction, Client } from "discord.js";
+import {
+  ApplicationIntegrationType,
+  InteractionContextType,
+  MessageFlags,
+  SlashCommandBuilder,
+} from "discord.js";
 
 const data = new SlashCommandBuilder()
   .setName("rng")
   .setDescription("Random generate a number")
   .setIntegrationTypes(
     ApplicationIntegrationType.GuildInstall,
-    ApplicationIntegrationType.UserInstall
+    ApplicationIntegrationType.UserInstall,
   )
   .setContexts(
     InteractionContextType.Guild,
     InteractionContextType.BotDM,
-    InteractionContextType.PrivateChannel
+    InteractionContextType.PrivateChannel,
   )
   .setDefaultMemberPermissions(null)
   .addIntegerOption((option) =>
     option
       .setName("lowest_num")
       .setDescription("The lowest integer to be generated")
-      .setRequired(true)
+      .setRequired(true),
   )
   .addIntegerOption((option) =>
     option
       .setName("highest_num")
       .setDescription("The highest integer to be generated")
-      .setRequired(true)
-  )
+      .setRequired(true),
+  );
 
 async function run(_client: Client, interaction: ChatInputCommandInteraction) {
   const lowestNum = interaction.options.getInteger("lowest_num", true);
@@ -37,12 +43,12 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
     });
     return;
   }
-  
-  const randNum = lowestNum + (Math.floor(Math.random() * (highestNum - lowestNum + 1)));
+
+  const randNum = lowestNum + Math.floor(Math.random() * (highestNum - lowestNum + 1));
   await interaction.reply(`${randNum}`);
 }
 
 export default {
   data,
   run,
-}
+};

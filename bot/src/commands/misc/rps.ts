@@ -1,41 +1,45 @@
-import { ActionRowBuilder, ApplicationIntegrationType, ButtonBuilder, ButtonStyle, ChatInputCommandInteraction, Client, EmbedBuilder, InteractionContextType, MessageFlags, SlashCommandBuilder } from "discord.js";
+import type { ChatInputCommandInteraction, Client } from "discord.js";
+import {
+  ActionRowBuilder,
+  ApplicationIntegrationType,
+  ButtonBuilder,
+  ButtonStyle,
+  EmbedBuilder,
+  InteractionContextType,
+  MessageFlags,
+  SlashCommandBuilder,
+} from "discord.js";
 
 const data = new SlashCommandBuilder()
   .setName("rps")
   .setDescription("Play rock paper scissors with other member in the server!")
   .setIntegrationTypes(
     ApplicationIntegrationType.GuildInstall,
-    ApplicationIntegrationType.UserInstall
+    ApplicationIntegrationType.UserInstall,
   )
-  .setContexts(
-    InteractionContextType.Guild,
-    InteractionContextType.PrivateChannel
-  )
+  .setContexts(InteractionContextType.Guild, InteractionContextType.PrivateChannel)
   .setDefaultMemberPermissions(null)
-  .addUserOption((option) => 
-    option
-      .setName("user")
-      .setDescription("The user to play with")
-      .setRequired(true)
-  )
+  .addUserOption((option) =>
+    option.setName("user").setDescription("The user to play with").setRequired(true),
+  );
 
 const choices = [
   {
     name: "Rock",
     emoji: "🪨",
-    beats: "Scissors"
+    beats: "Scissors",
   },
   {
     name: "Paper",
     emoji: "📃",
-    beats: "Rock"
+    beats: "Rock",
   },
   {
     name: "Scissors",
     emoji: "✂️",
-    beats: "Paper"
+    beats: "Paper",
   },
-]
+];
 
 async function run(_client: Client, interaction: ChatInputCommandInteraction) {
   try {
@@ -64,14 +68,14 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
       .setTitle("Rock Paper Scissors")
       .setDescription(`It's currently ${targetUser}'s turn.`)
       .setColor("Yellow")
-      .setTimestamp(new Date())
+      .setTimestamp(new Date());
 
     const btns = choices.map((choice) => {
       return new ButtonBuilder()
         .setCustomId(choice.name)
         .setLabel(choice.name)
         .setEmoji(choice.emoji)
-        .setStyle(ButtonStyle.Primary)
+        .setStyle(ButtonStyle.Primary);
     });
 
     const btnsRow = new ActionRowBuilder<ButtonBuilder>().addComponents(btns);
@@ -91,10 +95,12 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
 
       if (!targetUserInteraction) return;
 
-      const targetUserChoice = choices.find((choice) => choice.name === targetUserInteraction.customId);
+      const targetUserChoice = choices.find(
+        (choice) => choice.name === targetUserInteraction.customId,
+      );
 
       await targetUserInteraction.reply({
-        content: `You picked ${targetUserChoice?.name! + targetUserChoice?.emoji}`,
+        content: `You picked ${targetUserChoice?.name ?? "Unknown"} ${targetUserChoice?.emoji ?? ""}`,
         flags: [MessageFlags.Ephemeral],
       });
 
@@ -115,7 +121,9 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
 
         if (!initialUserInteraction) return;
 
-        const initialUserChoice = choices.find((choice) => choice.name === initialUserInteraction.customId);
+        const initialUserChoice = choices.find(
+          (choice) => choice.name === initialUserInteraction.customId,
+        );
 
         let result;
 
@@ -131,24 +139,24 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
           result = `It was a tie!`;
         }
 
-        embed.setDescription(`${targetUser} picked ${targetUserChoice?.name! + targetUserChoice?.emoji}\n${interaction.user} picked ${initialUserChoice?.name! + initialUserChoice?.emoji}\n\n**${result}**`);
+        embed.setDescription(
+          `${targetUser} picked ${targetUserChoice?.name ?? "Unknown"} ${targetUserChoice?.emoji ?? ""}\n${interaction.user} picked ${initialUserChoice?.name ?? "Unknown"} ${initialUserChoice?.emoji ?? ""}\n\n**${result}**`,
+        );
 
         await initialUserInteraction.update({
           content: "",
           embeds: [embed],
           components: [],
         });
-
-      } catch (error) {
-        embed.setDescription(`Game over. ${interaction.user} did not respond in time.`)
+      } catch {
+        embed.setDescription(`Game over. ${interaction.user} did not respond in time.`);
         await interaction.editReply({
           embeds: [embed],
           components: [],
         });
       }
-
-    } catch (error) {
-      embed.setDescription(`Game over. ${targetUser} did not respond in time.`)
+    } catch {
+      embed.setDescription(`Game over. ${targetUser} did not respond in time.`);
       await interaction.editReply({
         embeds: [embed],
         components: [],
@@ -163,4 +171,4 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
 export default {
   data,
   run,
-}
+};

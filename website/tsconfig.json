@@ -47,13 +47,13 @@
     // JS support
     "allowJs": true,
     "checkJs": true,
-    
+
     // Plugins
     "plugins": [
       {
         "name": "next"
       }
-    ],
+    ]
   },
   "include": [
     "next-env.d.ts",
@@ -63,7 +63,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": [
-    "node_modules"
-  ]
+  "exclude": ["node_modules"]
 }

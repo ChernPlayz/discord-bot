@@ -1,10 +1,10 @@
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { GuildCookieSync } from "@/components/guild-cookie-sync";
 import Sidebar from "@/components/sidebar";
 import { auth } from "@/lib/auth/auth";
 import { getMutualGuilds } from "@/lib/discord/guilds";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
-import { Suspense } from "react";
 
 function DashboardSkeleton() {
   return (
@@ -28,7 +28,7 @@ function DashboardSkeleton() {
         <div className="h-40 w-full rounded bg-(--card-secondary)/60 animate-pulse" />
       </main>
     </>
-  )
+  );
 }
 
 async function DashboardShell({ children, params }: LayoutProps<"/dashboard/[guildId]">) {
@@ -51,21 +51,20 @@ async function DashboardShell({ children, params }: LayoutProps<"/dashboard/[gui
         currentGuild={currentGuild}
         mutualGuilds={mutualGuilds}
       />
-      <main className="bg-(--bg-primary) flex-1 p-8">
-        {children}
-      </main>
+      <main className="bg-(--bg-primary) flex-1 p-8">{children}</main>
     </>
-  )
+  );
 }
 
-export default async function DashboardLayout({ children, params }: LayoutProps<"/dashboard/[guildId]">) {
+export default async function DashboardLayout({
+  children,
+  params,
+}: LayoutProps<"/dashboard/[guildId]">) {
   return (
     <div className="flex flex-row">
       <Suspense fallback={<DashboardSkeleton />}>
-        <DashboardShell params={params}>
-          {children}
-        </DashboardShell>
+        <DashboardShell params={params}>{children}</DashboardShell>
       </Suspense>
     </div>
-  )
+  );
 }

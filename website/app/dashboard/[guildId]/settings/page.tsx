@@ -3,5 +3,5 @@ export default function SettingsPage() {
     <div className="">
       <p>Settings page</p>
     </div>
-  )
+  );
 }

@@ -1,29 +1,21 @@
-import { ApplicationIntegrationType, ChatInputCommandInteraction, Client, InteractionContextType, SlashCommandBuilder } from "discord.js";
+import type { ChatInputCommandInteraction, Client } from "discord.js";
+import {
+  ApplicationIntegrationType,
+  InteractionContextType,
+  SlashCommandBuilder,
+} from "discord.js";
 
 const data = new SlashCommandBuilder()
   .setName("ship")
   .setDescription("Ship 2 person together")
   .setIntegrationTypes(
     ApplicationIntegrationType.GuildInstall,
-    ApplicationIntegrationType.UserInstall
+    ApplicationIntegrationType.UserInstall,
   )
-  .setContexts(
-    InteractionContextType.Guild,
-    InteractionContextType.PrivateChannel
-  )
+  .setContexts(InteractionContextType.Guild, InteractionContextType.PrivateChannel)
   .setDefaultMemberPermissions(null)
-  .addUserOption((option) =>
-    option
-      .setName("user1")
-      .setDescription("User 1")
-      .setRequired(true)
-  )
-  .addUserOption((option) =>
-    option
-      .setName("user2")
-      .setDescription("User 2")
-      .setRequired(true)
-  )
+  .addUserOption((option) => option.setName("user1").setDescription("User 1").setRequired(true))
+  .addUserOption((option) => option.setName("user2").setDescription("User 2").setRequired(true));
 
 async function run(_client: Client, interaction: ChatInputCommandInteraction) {
   const user1 = interaction.options.getUser("user1", true);
@@ -52,4 +44,4 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
 export default {
   data,
   run,
-}
+};

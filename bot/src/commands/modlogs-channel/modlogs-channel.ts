@@ -1,18 +1,21 @@
-import { ApplicationIntegrationType, ChannelType, ChatInputCommandInteraction, Client, InteractionContextType, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
-import modlogsChannelSetup from "./subcmd-scripts/modlogs-channel-setup";
+import type { ChatInputCommandInteraction, Client } from "discord.js";
+import {
+  ApplicationIntegrationType,
+  ChannelType,
+  InteractionContextType,
+  PermissionFlagsBits,
+  SlashCommandBuilder,
+} from "discord.js";
 import modlogsChannelRemove from "./subcmd-scripts/modlogs-channel-remove";
+import modlogsChannelSetup from "./subcmd-scripts/modlogs-channel-setup";
 
 const data = new SlashCommandBuilder()
   .setName("modlogs-channel")
   .setDescription("A modlogs channel for your server")
-  .setIntegrationTypes(
-    ApplicationIntegrationType.GuildInstall
-  )
-  .setContexts(
-    InteractionContextType.Guild
-  )
+  .setIntegrationTypes(ApplicationIntegrationType.GuildInstall)
+  .setContexts(InteractionContextType.Guild)
   .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
-  .addSubcommand((subcmd) => 
+  .addSubcommand((subcmd) =>
     subcmd
       .setName("setup")
       .setDescription("Setup a modlogs channel to view moderation logs")
@@ -21,8 +24,8 @@ const data = new SlashCommandBuilder()
           .setName("channel")
           .setDescription("The channel to send moderation logs in")
           .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement)
-          .setRequired(true)
-      )
+          .setRequired(true),
+      ),
   )
   .addSubcommand((subcmd) =>
     subcmd
@@ -33,8 +36,8 @@ const data = new SlashCommandBuilder()
           .setName("channel")
           .setDescription("The modlogs channel to remove")
           .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement)
-          .setRequired(true)
-      )
+          .setRequired(true),
+      ),
   );
 
 async function run(_client: Client, interaction: ChatInputCommandInteraction) {
@@ -46,4 +49,4 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
 export default {
   data,
   run,
-}
+};

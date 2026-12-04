@@ -1,27 +1,24 @@
-import { ApplicationIntegrationType, ChatInputCommandInteraction, Client, EmbedBuilder, InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
+import type { ChatInputCommandInteraction, Client } from "discord.js";
+import {
+  ApplicationIntegrationType,
+  EmbedBuilder,
+  InteractionContextType,
+  MessageFlags,
+  PermissionFlagsBits,
+  SlashCommandBuilder,
+} from "discord.js";
 import ModlogsChannelCol from "@/models/modlogsChannel";
 
 const data = new SlashCommandBuilder()
   .setName("unban")
   .setDescription("Unbans a member from the server")
-  .setIntegrationTypes(
-    ApplicationIntegrationType.GuildInstall
-  )
-  .setContexts(
-    InteractionContextType.Guild
-  )
+  .setIntegrationTypes(ApplicationIntegrationType.GuildInstall)
+  .setContexts(InteractionContextType.Guild)
   .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers)
   .addStringOption((option) =>
-    option
-      .setName("user_id")
-      .setDescription("The userId to unban")
-      .setRequired(true)
+    option.setName("user_id").setDescription("The userId to unban").setRequired(true),
   )
-  .addStringOption((option) =>
-    option
-      .setName("reason")
-      .setDescription("The reason for unbanning")
-  )
+  .addStringOption((option) => option.setName("reason").setDescription("The reason for unbanning"));
 
 async function run(client: Client, interaction: ChatInputCommandInteraction) {
   try {
@@ -31,7 +28,7 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
     // Get options
     const userId = interaction.options.getString("user_id", true);
     const reason = interaction.options.getString("reason") || "No reason provided";
-    
+
     // Get guild
     const guild = interaction.guild;
     if (!guild) return;
@@ -42,7 +39,9 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
     });
 
     if (!modlogsChannelDoc) {
-      await interaction.editReply("This server has not been configured with modlogs channel yet. Please use /modlogs-channel setup");
+      await interaction.editReply(
+        "This server has not been configured with modlogs channel yet. Please use /modlogs-channel setup",
+      );
       return;
     }
 
@@ -65,7 +64,7 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
       await interaction.editReply("You can't unban bots.");
       return;
     }
-    
+
     // Check if the user is actually banned in the server before unbanning
     const ban = await guild.bans.fetch(targetUser.id).catch(() => null);
     if (!ban) {
@@ -79,7 +78,7 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
 
     // Send msg to modlogs channel
     const modlogsChannel = await guild.channels.fetch(modlogsChannelDoc.channelId);
-    
+
     if (modlogsChannel && modlogsChannel.isTextBased()) {
       const unbanEmbed = new EmbedBuilder()
         .setTitle("Member Unbanned")
@@ -105,7 +104,6 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
 
     // Final reply message
     await interaction.editReply(`Successfully unbanned user with ID: ${userId}\nReason: ${reason}`);
-
   } catch (error) {
     console.error(`There was an error when unbanning: ${error}`);
     await interaction.editReply("There was an error trying to unban this user.");
@@ -115,4 +113,4 @@ async function run(client: Client, interaction: ChatInputCommandInteraction) {
 export default {
   data,
   run,
-}
+};

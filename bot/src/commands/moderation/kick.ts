@@ -1,28 +1,26 @@
-import { ApplicationIntegrationType, ChatInputCommandInteraction, Client, EmbedBuilder, InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
-import ModlogsCol, { IInfraction } from "@/models/modlogs";
+import type { ChatInputCommandInteraction, Client } from "discord.js";
+import {
+  ApplicationIntegrationType,
+  EmbedBuilder,
+  InteractionContextType,
+  MessageFlags,
+  PermissionFlagsBits,
+  SlashCommandBuilder,
+} from "discord.js";
+import type { IInfraction } from "@/models/modlogs";
+import ModlogsCol from "@/models/modlogs";
 import ModlogsChannelCol from "@/models/modlogsChannel";
 
 const data = new SlashCommandBuilder()
   .setName("kick")
   .setDescription("Kicks a member from the server")
-  .setIntegrationTypes(
-    ApplicationIntegrationType.GuildInstall
-  )
-  .setContexts(
-    InteractionContextType.Guild
-  )
+  .setIntegrationTypes(ApplicationIntegrationType.GuildInstall)
+  .setContexts(InteractionContextType.Guild)
   .setDefaultMemberPermissions(PermissionFlagsBits.KickMembers)
   .addUserOption((option) =>
-    option
-      .setName("member")
-      .setDescription("The member to kick")
-      .setRequired(true)
+    option.setName("member").setDescription("The member to kick").setRequired(true),
   )
-  .addStringOption((option) =>
-    option
-      .setName("reason")
-      .setDescription("The reason for kicking")
-  )
+  .addStringOption((option) => option.setName("reason").setDescription("The reason for kicking"));
 
 async function run(_client: Client, interaction: ChatInputCommandInteraction) {
   try {
@@ -36,14 +34,16 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
     // Get guild
     const guild = interaction.guild;
     if (!guild) return;
-    
+
     // Check if configured with modlogs channel
     const modlogsChannelDoc = await ModlogsChannelCol.findOne({
       guildId: guild.id,
     });
 
     if (!modlogsChannelDoc) {
-      await interaction.editReply("This server has not been configured with modlogs channel yet. Please use /modlogs-channel setup");
+      await interaction.editReply(
+        "This server has not been configured with modlogs channel yet. Please use /modlogs-channel setup",
+      );
       return;
     }
 
@@ -69,23 +69,27 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
 
     // Check role hierarchies
     const targetRolePos = targetMember.roles.highest.position; // Highest role of the user
-    
+
     const executor = await guild.members.fetch(interaction.user.id); // Get interaction.user
     const executorRolePos = executor.roles.highest.position; // Highest role of user running this cmd
-    
+
     const me = guild.members.me || (await guild.members.fetchMe()); // Get bot
     const botRolePos = me.roles.highest.position; // Highest role of the bot
 
     // Check if bot's role is high enough
     if (targetRolePos >= botRolePos && targetRolePos > 0) {
-      await interaction.editReply("I can't kick that user because they have the same/higher role than me.");
+      await interaction.editReply(
+        "I can't kick that user because they have the same/higher role than me.",
+      );
       return;
     }
 
     // Check if not server owner && interaction.user's role is high enough
     const isExecutorOwner = executor.id === ownerId;
     if (!isExecutorOwner && targetRolePos >= executorRolePos) {
-      await interaction.editReply("You can't kick that user because they have the same/higher role than you.");
+      await interaction.editReply(
+        "You can't kick that user because they have the same/higher role than you.",
+      );
       return;
     }
 
@@ -102,7 +106,8 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
       });
 
       if (userRecordDoc && userRecordDoc.infractions.length > 0) {
-        currentCaseId = Math.max(...userRecordDoc.infractions.map((i: IInfraction) => i.caseId)) + 1
+        currentCaseId =
+          Math.max(...userRecordDoc.infractions.map((i: IInfraction) => i.caseId)) + 1;
       }
 
       await ModlogsCol.findOneAndUpdate(
@@ -125,7 +130,6 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
           returnDocument: "after",
         },
       );
-      
     } catch (error) {
       console.error(`Failed to save to DB [kick]: ${error}`);
     }
@@ -158,7 +162,6 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
 
     // Final reply message
     await interaction.editReply(`${targetUser} was kicked from the server\nReason: ${reason}`);
-
   } catch (error) {
     console.error(`There was an error when kicking: ${error}`);
     await interaction.editReply("There was an error trying to kick this user.");
@@ -168,4 +171,4 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
 export default {
   data,
   run,
-}
+};

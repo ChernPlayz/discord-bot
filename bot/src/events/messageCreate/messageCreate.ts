@@ -1,9 +1,9 @@
-import { Client, Message } from "discord.js";
+import type { Client, Message } from "discord.js";
 
-export default (_client: Client, msg: Message): void => {
+export default async (_client: Client, msg: Message) => {
   if (msg.author.bot) return;
 
   if (msg.content === "Hi! :D") {
-    msg.reply(`Hi, ${msg.author}!`);
+    await msg.reply(`Hi, ${msg.author}!`);
   }
-}
+};

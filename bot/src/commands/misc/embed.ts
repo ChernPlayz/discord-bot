@@ -1,18 +1,24 @@
-import { ApplicationIntegrationType, ChatInputCommandInteraction, Client, EmbedBuilder, InteractionContextType, SlashCommandBuilder } from "discord.js";
+import type { ChatInputCommandInteraction, Client } from "discord.js";
+import {
+  ApplicationIntegrationType,
+  EmbedBuilder,
+  InteractionContextType,
+  SlashCommandBuilder,
+} from "discord.js";
 
 const data = new SlashCommandBuilder()
   .setName("embed")
   .setDescription("Send an embed")
   .setIntegrationTypes(
     ApplicationIntegrationType.GuildInstall,
-    ApplicationIntegrationType.UserInstall
+    ApplicationIntegrationType.UserInstall,
   )
   .setContexts(
     InteractionContextType.Guild,
     InteractionContextType.BotDM,
-    InteractionContextType.PrivateChannel
+    InteractionContextType.PrivateChannel,
   )
-  .setDefaultMemberPermissions(null)
+  .setDefaultMemberPermissions(null);
 
 async function run(_client: Client, interaction: ChatInputCommandInteraction) {
   const embed = new EmbedBuilder()
@@ -32,10 +38,10 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
       },
       {
         name: "Field title 3",
-        value: "Some random value"
+        value: "Some random value",
       },
     );
-  
+
   await interaction.reply({ embeds: [embed] });
 }
 
@@ -44,4 +50,4 @@ export default {
   run,
   testOnly: true,
   devOnly: true,
-}
+};

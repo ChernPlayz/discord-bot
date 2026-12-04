@@ -1,14 +1,14 @@
-import { ChatInputCommandInteraction, Client, SlashCommandBuilder } from "discord.js";
-import getLocalCommands from "@/utils/getLocalCommands";
-import getApplicationCommands from "@/utils/getApplicationCommands";
+import type { ChatInputCommandInteraction, Client, SlashCommandBuilder } from "discord.js";
 import areCommandsDifferent from "@/utils/areCommandsDifferent";
+import getApplicationCommands from "@/utils/getApplicationCommands";
+import getLocalCommands from "@/utils/getLocalCommands";
 //import clearGuildCommands from "@/utils/clearGuildCommands";
 //import { testServer } from "@/../config.json";
 
 interface LocalCommand {
   data: SlashCommandBuilder;
   run: (client: Client, interaction: ChatInputCommandInteraction) => Promise<void> | void;
-  deleted?: boolean,
+  deleted?: boolean;
   devOnly?: boolean;
   testOnly?: boolean;
 }
@@ -17,13 +17,11 @@ export default async (client: Client): Promise<void> => {
   try {
     const localCommands: LocalCommand[] = getLocalCommands();
     const applicationCommands = await getApplicationCommands(client); // Add testServer for testing
-    
+
     if (!applicationCommands) return;
-    
+
     const localCommandNames = new Set(
-      localCommands
-        .filter((cmd) => !cmd.deleted)
-        .map((cmd) => cmd.data.toJSON().name)
+      localCommands.filter((cmd) => !cmd.deleted).map((cmd) => cmd.data.toJSON().name),
     );
 
     for (const [, existingCmd] of applicationCommands.cache) {
@@ -38,10 +36,8 @@ export default async (client: Client): Promise<void> => {
       if (!localCommandData) continue;
 
       const { name } = localCommandData;
-      
-      const existingCommand = await applicationCommands.cache.find(
-        (cmd) => cmd.name === name
-      );
+
+      const existingCommand = applicationCommands.cache.find((cmd) => cmd.name === name);
 
       const commandPayload = {
         name: localCommandData.name,
@@ -51,7 +47,7 @@ export default async (client: Client): Promise<void> => {
         type: localCommandData.type,
         integrationTypes: localCommandData.integration_types,
         contexts: localCommandData.contexts,
-      }
+      };
 
       if (existingCommand) {
         // Exist in app cmds
@@ -76,8 +72,7 @@ export default async (client: Client): Promise<void> => {
         console.log(`Registered command /${name}`);
       }
     }
-
   } catch (error) {
     console.log(`There was an error registering command:\n${error}`);
   }
-}
+};

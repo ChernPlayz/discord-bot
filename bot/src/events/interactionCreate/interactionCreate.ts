@@ -1,11 +1,12 @@
-import { Client, ChatInputCommandInteraction, SlashCommandBuilder, MessageFlags } from "discord.js";
+import type { Client, ChatInputCommandInteraction, SlashCommandBuilder } from "discord.js";
+import { MessageFlags } from "discord.js";
 import { devs, testServer } from "@/../config.json";
 import getLocalCommands from "@/utils/getLocalCommands";
 
 interface LocalCommand {
   data: SlashCommandBuilder;
   run: (client: Client, interaction: ChatInputCommandInteraction) => Promise<void> | void;
-  deleted?: boolean,
+  deleted?: boolean;
   devOnly?: boolean;
   testOnly?: boolean;
 }
@@ -18,9 +19,7 @@ export default async (client: Client, interaction: ChatInputCommandInteraction):
   if (!interaction.isChatInputCommand()) return;
 
   try {
-    const commandObject = localCommands.find(
-      (cmd) => cmd.data.name === interaction.commandName
-    );
+    const commandObject = localCommands.find((cmd) => cmd.data.name === interaction.commandName);
 
     if (!commandObject) return;
 
@@ -47,8 +46,7 @@ export default async (client: Client, interaction: ChatInputCommandInteraction):
     }
 
     await commandObject.run(client, interaction);
-
   } catch (error) {
     console.error(`There was an errror running command "/${interaction.commandName}": ${error}`);
   }
-}
+};

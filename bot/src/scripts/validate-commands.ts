@@ -1,5 +1,6 @@
-import path from "path";
-import { pathToFileURL } from "url";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { expect, test } from "vite-plus/test";
 import getAllFiles from "@/utils/getAllFiles";
 
 async function validateCommands() {
@@ -17,9 +18,7 @@ async function validateCommands() {
     allFiles.push(...categoryFiles);
   }
 
-  allFiles = allFiles.filter(
-    (file) => file.endsWith(".ts") || file.endsWith(".js")
-  );
+  allFiles = allFiles.filter((file) => file.endsWith(".ts") || file.endsWith(".js"));
 
   console.log(`Validating ${allFiles.length} command files`);
 
@@ -49,10 +48,12 @@ async function validateCommands() {
         continue;
       }
 
-      if(jsonPayload.options) {
-        for (const option of  jsonPayload.options) {
+      if (jsonPayload.options) {
+        for (const option of jsonPayload.options) {
           if (!option.name || !option.description) {
-            console.error(`Command '/${jsonPayload.name}': Option '${option.name || "unknown"}' is missing a description`);
+            console.error(
+              `Command '/${jsonPayload.name}': Option '${option.name || "unknown"}' is missing a description`,
+            );
             hasErrors = true;
           }
         }
@@ -60,7 +61,6 @@ async function validateCommands() {
 
       cmdCount++;
       console.log(`Validated /${jsonPayload.name}`);
-
     } catch (error) {
       console.error(`Failed parsing ${path.basename(file)}:\n${error}`);
       hasErrors = true;
@@ -69,11 +69,11 @@ async function validateCommands() {
 
   if (hasErrors) {
     console.error(`\nCommand validation failed! Fix the errors above.`);
-    process.exit(1);
   } else {
     console.log(`\n${cmdCount} command(s) passed, ${skippedCount} subcommand(s) skipped`);
-    process.exit(0);
   }
+
+  expect(hasErrors).toBe(false);
 }
 
-validateCommands();
+test("validate commands", validateCommands);

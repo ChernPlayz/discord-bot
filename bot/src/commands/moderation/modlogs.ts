@@ -1,21 +1,23 @@
-import { ApplicationIntegrationType, ChatInputCommandInteraction, Client, EmbedBuilder, InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
-import ModlogsCol, { IInfraction } from "@/models/modlogs";
+import type { ChatInputCommandInteraction, Client } from "discord.js";
+import {
+  ApplicationIntegrationType,
+  EmbedBuilder,
+  InteractionContextType,
+  MessageFlags,
+  PermissionFlagsBits,
+  SlashCommandBuilder,
+} from "discord.js";
+import type { IInfraction } from "@/models/modlogs";
+import ModlogsCol from "@/models/modlogs";
 
 const data = new SlashCommandBuilder()
   .setName("modlogs")
   .setDescription("Check the modlogs of a user")
-  .setIntegrationTypes(
-    ApplicationIntegrationType.GuildInstall
-  )
-  .setContexts(
-    InteractionContextType.Guild
-  )
+  .setIntegrationTypes(ApplicationIntegrationType.GuildInstall)
+  .setContexts(InteractionContextType.Guild)
   .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
   .addUserOption((option) =>
-    option
-      .setName("member")
-      .setDescription("The member to view")
-      .setRequired(true)
+    option.setName("member").setDescription("The member to view").setRequired(true),
   )
   .addStringOption((option) =>
     option
@@ -43,9 +45,9 @@ const data = new SlashCommandBuilder()
           name: "Warn",
           value: "WARN",
         },
-      )
-  )
-  
+      ),
+  );
+
 async function run(_client: Client, interaction: ChatInputCommandInteraction) {
   try {
     // Defer reply
@@ -103,11 +105,12 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
       .setTitle(`Modlogs for ${targetUser.username}`)
       .setColor("#5539CC")
       .setThumbnail(targetUser.displayAvatarURL())
-      .setDescription(description.length > 4000 ? description.substring(0, 3997) + "..." : description)
-      .setTimestamp()
+      .setDescription(
+        description.length > 4000 ? description.substring(0, 3997) + "..." : description,
+      )
+      .setTimestamp();
 
     await interaction.editReply({ embeds: [modlogsEmbed] });
-
   } catch (error) {
     console.error(`There was an error when viewing modlogs: ${error}`);
     await interaction.editReply("There was an error trying to view modlogs of this user.");
@@ -117,4 +120,4 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
 export default {
   data,
   run,
-}
+};

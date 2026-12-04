@@ -6,16 +6,12 @@ export default function TrailingDots({ interval = 500 }: { interval?: number }) 
   const [dots, setDots] = useState(".");
 
   useEffect(() => {
-    const timer = setTimeout(() => {
+    const timer = setInterval(() => {
       setDots((prev) => (prev.length >= 3 ? "." : prev + "."));
     }, interval);
 
-    return () => clearTimeout(timer);
-  }, [dots, interval]);
+    return () => clearInterval(timer);
+  }, [interval]);
 
-  return (
-    <span className="text-left">
-      {dots}
-    </span>
-  )
+  return <span className="text-left">{dots}</span>;
 }

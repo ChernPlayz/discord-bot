@@ -1,25 +1,48 @@
-import { ApplicationCommand, ChatInputCommandInteraction, Client, SlashCommandBuilder } from "discord.js";
+import type {
+  ApplicationCommand,
+  ChatInputCommandInteraction,
+  Client,
+  SlashCommandBuilder,
+} from "discord.js";
 
 interface LocalCommand {
   data: SlashCommandBuilder;
   run: (client: Client, interaction: ChatInputCommandInteraction) => Promise<void> | void;
-  deleted?: boolean,
+  deleted?: boolean;
   devOnly?: boolean;
   testOnly?: boolean;
 }
 
-const areArraysDifferent = (arr1: any[] | null | undefined, arr2: any[] | null | undefined): boolean => {
+interface CommandChoice {
+  name: string;
+  value: string | number;
+}
+
+interface CommandOption {
+  name: string;
+  description: string;
+  type: number;
+  required?: boolean;
+  choices?: readonly CommandChoice[];
+  options?: readonly CommandOption[];
+}
+
+const areArraysDifferent = (
+  arr1: unknown[] | null | undefined,
+  arr2: unknown[] | null | undefined,
+): boolean => {
   const a = arr1 || [];
   const b = arr2 || [];
   if (a.length !== b.length) return true;
   return a.some((val, idx) => val !== b[idx]);
 };
 
-const areChoicesDifferent = (existingChoices: any[], localChoices: any[]): boolean => {
+const areChoicesDifferent = (
+  existingChoices: readonly CommandChoice[],
+  localChoices: readonly CommandChoice[],
+): boolean => {
   for (const localChoice of localChoices) {
-    const existingChoice = existingChoices?.find(
-      (choice) => choice.name === localChoice.name
-    );
+    const existingChoice = existingChoices?.find((choice) => choice.name === localChoice.name);
 
     if (!existingChoice) return true; // Option choices are different
 
@@ -29,21 +52,22 @@ const areChoicesDifferent = (existingChoices: any[], localChoices: any[]): boole
       return true;
     }
   }
-  
+
   return false; // Option choices are same
 };
 
-const areOptionsDifferent = (existingOptions: any[], localOptions: any[]): boolean => {
+const areOptionsDifferent = (
+  existingOptions: readonly CommandOption[],
+  localOptions: readonly CommandOption[],
+): boolean => {
   for (const localOption of localOptions) {
-    const existingOption = existingOptions?.find(
-      (option) => option.name === localOption.name
-    );
+    const existingOption = existingOptions?.find((option) => option.name === localOption.name);
 
     if (!existingOption) return true; // Cmd options are different
-    
+
     // If have subcmds
     if (localOption.options) {
-      if (areOptionsDifferent((existingOption.options || []), localOption.options)) return true;
+      if (areOptionsDifferent(existingOption.options || [], localOption.options)) return true;
     }
 
     // Compare options (Cmd options are different)
@@ -67,7 +91,7 @@ const areOptionsDifferent = (existingOptions: any[], localOptions: any[]): boole
       console.log(`Option ${existingOption.name}: "choices length" is different`);
       return true;
     }
-    if (areChoicesDifferent((existingOption.choices || []), (localOption.choices || []))) {
+    if (areChoicesDifferent(existingOption.choices || [], localOption.choices || [])) {
       console.log(`Option ${existingOption.name}: "choices" is different`);
       return true;
     }
@@ -78,7 +102,7 @@ const areOptionsDifferent = (existingOptions: any[], localOptions: any[]): boole
 
 export default (existingCommand: ApplicationCommand, localCommand: LocalCommand): boolean => {
   const localCommandData = localCommand.data.toJSON();
-  
+
   /* (BigInt.prototype as any).toJSON = function () {
     return this.toString();
   };
@@ -90,7 +114,7 @@ export default (existingCommand: ApplicationCommand, localCommand: LocalCommand)
     \n${JSON.stringify(localCommand)}
     \n\n`
   ) */
-  
+
   // Compare commands (Cmds are different)
   if (existingCommand.name !== localCommandData.name) {
     console.log(`Command /${existingCommand.name}: "name" is different`);
@@ -104,11 +128,14 @@ export default (existingCommand: ApplicationCommand, localCommand: LocalCommand)
     console.log(`Command /${existingCommand.name}: "options length" is different`);
     return true;
   }
-  if (areOptionsDifferent(existingCommand.options, (localCommandData.options || []))) {
+  if (areOptionsDifferent(existingCommand.options, localCommandData.options || [])) {
     console.log(`Command /${existingCommand.name}: "options" is different`);
     return true;
   }
-  if (existingCommand.defaultMemberPermissions?.bitfield.toString() !== localCommandData.default_member_permissions?.toString()) {
+  if (
+    existingCommand.defaultMemberPermissions?.bitfield.toString() !==
+    localCommandData.default_member_permissions?.toString()
+  ) {
     console.log(`Command /${existingCommand.name}: "default member permissions" is different`);
     return true;
   }
@@ -117,7 +144,7 @@ export default (existingCommand: ApplicationCommand, localCommand: LocalCommand)
     return true;
   }
   // Note: Integration types & contexts doesnt work on test server
-  if(areArraysDifferent(existingCommand.integrationTypes, localCommandData.integration_types)) {
+  if (areArraysDifferent(existingCommand.integrationTypes, localCommandData.integration_types)) {
     console.log(`Command /${existingCommand.name}: "integration types" is different`);
     return true;
   }
@@ -125,6 +152,6 @@ export default (existingCommand: ApplicationCommand, localCommand: LocalCommand)
     console.log(`Command /${existingCommand.name}: "contexts" is different`);
     return true;
   }
-  
+
   return false; // Cmds are same
 };

@@ -19,9 +19,7 @@ export default function Home() {
         <h1 className="font-bold text-2xl mb-4">Bot Features</h1>
         <div className="container mx-auto flex gap-16">
           <Card className="bg-(--card-primary) rounded-xl p-6 shadow-md transition-all">
-            <CardContent>
-              
-            </CardContent>
+            <CardContent></CardContent>
             <CardFooter>
               <p>Some description</p>
             </CardFooter>

@@ -1,6 +1,9 @@
-import { ApplicationCommandManager, Client, GuildApplicationCommandManager } from "discord.js";
+import type { ApplicationCommandManager, Client, GuildApplicationCommandManager } from "discord.js";
 
-export default async (client: Client, guildId?: string): Promise<GuildApplicationCommandManager | ApplicationCommandManager | undefined> => {
+export default async (
+  client: Client,
+  guildId?: string,
+): Promise<GuildApplicationCommandManager | ApplicationCommandManager | undefined> => {
   let applicationCommands: GuildApplicationCommandManager | ApplicationCommandManager | undefined;
 
   if (guildId) {
@@ -9,11 +12,11 @@ export default async (client: Client, guildId?: string): Promise<GuildApplicatio
     applicationCommands = guild.commands;
   } else {
     // Global application commands (takes up to an hour to update globally)
-    applicationCommands = await client.application?.commands;
+    applicationCommands = client.application?.commands;
   }
 
   // Fetch commands to populate the cache
   await applicationCommands?.fetch({});
 
   return applicationCommands;
-}
+};

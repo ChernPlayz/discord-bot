@@ -1,5 +1,6 @@
-import { ChatInputCommandInteraction, MessageFlags } from "discord.js";
-import ModlogsChannelCol from "@/models/modlogsChannel"
+import type { ChatInputCommandInteraction } from "discord.js";
+import { MessageFlags } from "discord.js";
+import ModlogsChannelCol from "@/models/modlogsChannel";
 
 export default async (interaction: ChatInputCommandInteraction) => {
   try {
@@ -25,7 +26,9 @@ export default async (interaction: ChatInputCommandInteraction) => {
 
     // If guild have configed channel / the doc exists, check if removing right channel
     if (targetChannel.id !== channelExistsDoc.channelId) {
-      await interaction.editReply(`<#${channelExistsDoc.channelId}> is currently configured as modlogs channel, not ${targetChannel}.`);
+      await interaction.editReply(
+        `<#${channelExistsDoc.channelId}> is currently configured as modlogs channel, not <#${targetChannel.id}>.`,
+      );
       return;
     }
 
@@ -34,15 +37,13 @@ export default async (interaction: ChatInputCommandInteraction) => {
       await ModlogsChannelCol.findOneAndDelete({
         guildId: guild.id,
       });
-      await interaction.editReply(`Removed ${targetChannel} from viewing moderation logs.`);
-
+      await interaction.editReply(`Removed <#${targetChannel.id}> from viewing moderation logs.`);
     } catch (error) {
       await interaction.editReply(`Database error. Please try again in a moment.`);
       console.error(`DB error in ${__filename}:\n${error}`);
     }
-
   } catch (error) {
     console.error(`There was an error when removing modlogs channel: ${error}`);
     await interaction.editReply("There was an error trying to remove modlogs channel.");
   }
-}
+};

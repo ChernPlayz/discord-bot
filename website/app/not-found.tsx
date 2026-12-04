@@ -1,6 +1,6 @@
+import { House } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { House } from "lucide-react";
 
 export default function NotFound() {
   return (
@@ -10,7 +10,10 @@ export default function NotFound() {
         Oops! The page you are looking for doesn&apos;t exist or has been moved.
       </p>
       <Button className="bg-(--accent-primary) text-md text-black hover:bg-(--accent-hover) p-2 w-32 h-10 hover:translate-y-[-2px]">
-        <Link href="/" className="flex items-center gap-2">
+        <Link
+          href="/"
+          className="flex items-center gap-2"
+        >
           <House className="size-6" />
           <span className="text-lg">Home</span>
         </Link>

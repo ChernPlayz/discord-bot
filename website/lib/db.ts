@@ -17,11 +17,9 @@ if (!global.mongoose) {
 
 export default async function connectDB() {
   const MONGODB_URI = process.env["MONGODB_URI"];
-  
+
   if (!MONGODB_URI) {
-    throw new Error(
-      "Please define the MONGODB_URI environment variable inside .env"
-    );
+    throw new Error("Please define the MONGODB_URI environment variable inside .env");
   }
 
   if (cached.conn) {
@@ -33,8 +31,8 @@ export default async function connectDB() {
       bufferCommands: false,
     };
 
-    cached.promise = mongoose.connect(MONGODB_URI, opts).then((mongoose) => {
-      return mongoose;
+    cached.promise = mongoose.connect(MONGODB_URI, opts).then((mongooseInstance) => {
+      return mongooseInstance;
     });
   }
 

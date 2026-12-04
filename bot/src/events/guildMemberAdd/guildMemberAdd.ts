@@ -1,4 +1,4 @@
-import { GuildMember } from "discord.js";
+import type { GuildMember } from "discord.js";
 import welcomeChannelSchema from "@/models/welcomeChannel";
 
 export default async (guildMember: GuildMember): Promise<void> => {
@@ -12,10 +12,10 @@ export default async (guildMember: GuildMember): Promise<void> => {
     if (!welcomeConfigs.length) return;
 
     for (const welcomeConfig of welcomeConfigs) {
-      const targetChannel = 
+      const targetChannel =
         guildMember.guild.channels.cache.get(welcomeConfig.channelId) ||
         (await guildMember.guild.channels.fetch(welcomeConfig.channelId));
-      
+
       // If channel was deleted or not a text-based channel, delete from DB
       if (!targetChannel || !targetChannel.isTextBased()) {
         await welcomeChannelSchema.findOneAndDelete({
@@ -25,19 +25,16 @@ export default async (guildMember: GuildMember): Promise<void> => {
         continue;
       }
 
-      const customMsg = 
-        welcomeConfig.customMessage || 
-        "Hi, {username}! Welcome to {server-name}";
+      const customMsg = welcomeConfig.customMessage || "Hi, {username}! Welcome to {server-name}";
 
       const welcomeMsg = customMsg
         .replace("{mention-member}", `${guildMember.user}`)
         .replace("{username}", guildMember.user.username)
-        .replace("{server-name}", guildMember.guild.name)
+        .replace("{server-name}", guildMember.guild.name);
 
       await targetChannel.send(welcomeMsg);
     }
-
   } catch (error) {
-    console.error(`Error in ${__filename}:\n${error}`)
+    console.error(`Error in ${__filename}:\n${error}`);
   }
-}
+};

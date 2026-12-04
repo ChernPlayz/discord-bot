@@ -1,34 +1,34 @@
-import { ActionRowBuilder, ApplicationIntegrationType, ButtonBuilder, ButtonStyle, ChatInputCommandInteraction, Client, EmbedBuilder, InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
-import ModlogsCol, { IInfraction } from "@/models/modlogs";
+import type { ChatInputCommandInteraction, Client } from "discord.js";
+import {
+  ActionRowBuilder,
+  ApplicationIntegrationType,
+  ButtonBuilder,
+  ButtonStyle,
+  EmbedBuilder,
+  InteractionContextType,
+  MessageFlags,
+  PermissionFlagsBits,
+  SlashCommandBuilder,
+} from "discord.js";
+import type { IInfraction } from "@/models/modlogs";
+import ModlogsCol from "@/models/modlogs";
 import ModlogsChannelCol from "@/models/modlogsChannel";
 
 const data = new SlashCommandBuilder()
   .setName("remove-case")
   .setDescription("Remove a member case")
-  .setIntegrationTypes(
-    ApplicationIntegrationType.GuildInstall
-  )
-  .setContexts(
-    InteractionContextType.Guild
-  )
+  .setIntegrationTypes(ApplicationIntegrationType.GuildInstall)
+  .setContexts(InteractionContextType.Guild)
   .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
   .addUserOption((option) =>
-    option
-      .setName("member")
-      .setDescription("The member to remove case")
-      .setRequired(true)
+    option.setName("member").setDescription("The member to remove case").setRequired(true),
   )
   .addNumberOption((option) =>
-    option
-      .setName("case_id")
-      .setDescription("The case number to remove")
-      .setRequired(true)
+    option.setName("case_id").setDescription("The case number to remove").setRequired(true),
   )
   .addStringOption((option) =>
-    option
-      .setName("reason")
-      .setDescription("The reason for removing case")
-  )
+    option.setName("reason").setDescription("The reason for removing case"),
+  );
 
 async function run(_client: Client, interaction: ChatInputCommandInteraction) {
   try {
@@ -50,7 +50,9 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
     });
 
     if (!modlogsChannelDoc) {
-      await interaction.editReply("This server has not been configured with modlogs channel yet. Please use /modlogs-channel setup");
+      await interaction.editReply(
+        "This server has not been configured with modlogs channel yet. Please use /modlogs-channel setup",
+      );
       return;
     }
 
@@ -66,7 +68,7 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
       await interaction.editReply("You can't clear warnings from bots");
       return;
     }
-    
+
     // Check if user has infractions and caseId
     const userRecordDoc = await ModlogsCol.findOne({
       guildId: guild.id,
@@ -90,19 +92,17 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
       .setTitle(`Removing Case #${caseId}`)
       .setDescription(`Are you sure you want to remove Case #${caseId} from ${targetUser}?`)
       .setColor("#ff0000")
-      .addFields(
-        {
-          name: `Type: **${userRecordDoc.infractions.find((i: IInfraction) => i.caseId === caseId)?.infractionType}**` || "Unknown",
-          value: `Reason: ${userRecordDoc.infractions.find((i: IInfraction) => i.caseId === caseId)?.reason}` || "No reason provided",
-          inline: false
-        }
-      )
+      .addFields({
+        name: `Type: **${userRecordDoc.infractions.find((i: IInfraction) => i.caseId === caseId)?.infractionType ?? "Unknown"}**`,
+        value: `Reason: ${userRecordDoc.infractions.find((i: IInfraction) => i.caseId === caseId)?.reason ?? "No reason provided"}`,
+        inline: false,
+      });
 
     const cancelBtn = new ButtonBuilder()
       .setCustomId("cancel")
       .setLabel("Cancel")
       .setStyle(ButtonStyle.Secondary);
-    
+
     const removeBtn = new ButtonBuilder()
       .setCustomId("remove")
       .setLabel("Remove")
@@ -112,7 +112,7 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
 
     const response = await interaction.editReply({
       embeds: [confirmEmbed],
-      components: [btnsRow]
+      components: [btnsRow],
     });
 
     // Btn interaction
@@ -125,14 +125,14 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
       if (!btnInteraction) return;
 
       if (btnInteraction.customId === "cancel") {
-        await btnInteraction.update({ 
+        await btnInteraction.update({
           content: "Case removal cancelled.",
           embeds: [],
           components: [],
         });
         return;
       }
-      
+
       if (btnInteraction.customId === "remove") {
         await btnInteraction.update({
           content: `Removing Case #${caseId} from ${targetUser}...`,
@@ -148,8 +148,8 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
           },
           {
             $pull: {
-              infractions: { 
-                caseId: caseId 
+              infractions: {
+                caseId: caseId,
               },
             },
           },
@@ -157,7 +157,7 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
 
         // Send msg to modlogs channel
         const modlogsChannel = await guild.channels.fetch(modlogsChannelDoc.channelId);
-        
+
         if (modlogsChannel && modlogsChannel.isTextBased()) {
           const removeCaseEmbed = new EmbedBuilder()
             .setTitle(`Removed Case #${caseId}`)
@@ -176,12 +176,12 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
                 value: reason,
               },
               {
-                name: `Infraction Type: **${userRecordDoc.infractions.find((i: IInfraction) => i.caseId === caseId)?.infractionType}**` || "Unknown",
-                value: `Infraction Reason: ${userRecordDoc.infractions.find((i: IInfraction) => i.caseId === caseId)?.reason}` || "No reason provided",
-              }
+                name: `Infraction Type: **${userRecordDoc.infractions.find((i: IInfraction) => i.caseId === caseId)?.infractionType ?? "Unknown"}**`,
+                value: `Infraction Reason: ${userRecordDoc.infractions.find((i: IInfraction) => i.caseId === caseId)?.reason ?? "No reason provided"}`,
+              },
             )
             .setTimestamp();
-    
+
           await modlogsChannel.send({ embeds: [removeCaseEmbed] });
         }
 
@@ -192,15 +192,14 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
           components: [],
         });
       }
-
     } catch (error) {
+      console.error(`There was an error when removing case: ${error}`);
       await interaction.editReply({
         content: "You didn't respond in time.",
         embeds: [],
         components: [],
       });
     }
-
   } catch (error) {
     console.error(`There was an error when removing case: ${error}`);
     await interaction.editReply({
@@ -214,4 +213,4 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
 export default {
   data,
   run,
-}
+};

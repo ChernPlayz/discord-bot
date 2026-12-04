@@ -1,20 +1,23 @@
-import { ApplicationIntegrationType, ChannelType, ChatInputCommandInteraction, Client, InteractionContextType, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
-import darkHistoryChannelSetup from "@/commands/darkHistory/subcmd-scripts/darkHistory-channel-setup";
+import type { ChatInputCommandInteraction, Client } from "discord.js";
+import {
+  ApplicationIntegrationType,
+  ChannelType,
+  InteractionContextType,
+  PermissionFlagsBits,
+  SlashCommandBuilder,
+} from "discord.js";
 import darkHistoryChannelRemove from "@/commands/darkHistory/subcmd-scripts/darkHistory-channel-remove";
-import darkHistoryLogsChannelSetup from "@/commands/darkHistory/subcmd-scripts/darkHistoryLogs-channel-setup";
+import darkHistoryChannelSetup from "@/commands/darkHistory/subcmd-scripts/darkHistory-channel-setup";
 import darkHistoryLogsChannelRemove from "@/commands/darkHistory/subcmd-scripts/darkHistoryLogs-channel-remove";
+import darkHistoryLogsChannelSetup from "@/commands/darkHistory/subcmd-scripts/darkHistoryLogs-channel-setup";
 
 const data = new SlashCommandBuilder()
   .setName("dark-history-config")
   .setDescription("Config dark history")
-  .setIntegrationTypes(
-    ApplicationIntegrationType.GuildInstall
-  )
-  .setContexts(
-    InteractionContextType.Guild
-  )
+  .setIntegrationTypes(ApplicationIntegrationType.GuildInstall)
+  .setContexts(InteractionContextType.Guild)
   .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
-  .addSubcommandGroup((group) => 
+  .addSubcommandGroup((group) =>
     group
       .setName("channel")
       .setDescription("A dark history channel")
@@ -27,8 +30,8 @@ const data = new SlashCommandBuilder()
               .setName("channel")
               .setDescription("The channel to send the dark history to")
               .addChannelTypes(ChannelType.GuildText)
-              .setRequired(true)
-          )
+              .setRequired(true),
+          ),
       )
       .addSubcommand((subcmd) =>
         subcmd
@@ -39,11 +42,11 @@ const data = new SlashCommandBuilder()
               .setName("channel")
               .setDescription("The dark history channel to remove")
               .addChannelTypes(ChannelType.GuildText)
-              .setRequired(true)
-          )
-      )
+              .setRequired(true),
+          ),
+      ),
   )
-  .addSubcommandGroup((group) => 
+  .addSubcommandGroup((group) =>
     group
       .setName("logs")
       .setDescription("A dark history logging channel")
@@ -56,8 +59,8 @@ const data = new SlashCommandBuilder()
               .setName("channel")
               .setDescription("The channel to send the dark history logs to")
               .addChannelTypes(ChannelType.GuildText)
-              .setRequired(true)
-          )
+              .setRequired(true),
+          ),
       )
       .addSubcommand((subcmd) =>
         subcmd
@@ -68,9 +71,9 @@ const data = new SlashCommandBuilder()
               .setName("channel")
               .setDescription("The dark history logs channel to remove")
               .addChannelTypes(ChannelType.GuildText)
-              .setRequired(true)
-          )
-      )
+              .setRequired(true),
+          ),
+      ),
   );
 
 async function run(_client: Client, interaction: ChatInputCommandInteraction) {
@@ -91,4 +94,4 @@ async function run(_client: Client, interaction: ChatInputCommandInteraction) {
 export default {
   data,
   run,
-}
+};
