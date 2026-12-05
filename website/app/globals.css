@@ -1,0 +1,55 @@
+/* Google Fonts */
+@import url(https://fonts.googleapis.com/css?family=Isometra:regular);
+
+/* Tailwind */
+@import "tailwindcss";
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --accent-primary: #e0b000;
+  --accent-hover: #f0be00;
+  --accent-active: #cc9f00;
+  --accent-soft: #fef08a;
+
+  --bg-primary: rgb(250, 250, 250);
+  --bg-secondary: rgb(245, 245, 245);
+  --bg-hover: rgba(230, 230, 230, 0.9);
+  --bg-active: rgb(210, 210, 210);
+
+  --card-primary: #fff;
+  --card-secondary: rgba(240, 240, 240, 0.9);
+
+  --border-primary: #c6bfbf;
+  --border-secondary: #333;
+
+  --text-primary: #333;
+  --text-muted: #78716c;
+
+  --blurple: #5539cc;
+  --danger: #ff0000;
+}
+
+/* Dark Mode*/
+.dark {
+  --accent-primary: #facc15;
+  --accent-hover: #fde047;
+  --accent-active: #eab308;
+  --accent-soft: #fef08a;
+
+  --bg-primary: rgb(20, 20, 20);
+  --bg-secondary: rgb(30, 30, 30);
+  --bg-hover: rgba(45, 45, 45, 0.9);
+  --bg-active: rgb(60, 60, 60);
+
+  --card-primary: #1c1917;
+  --card-secondary: rgba(45, 45, 45, 0.9);
+
+  --border-primary: #44403c;
+  --border-secondary: #fff;
+
+  --text-primary: #fff;
+  --text-muted: #a8a29e;
+
+  --blurple: #6575ef;
+  --danger: #ff0000;
+}
