@@ -17,21 +17,16 @@ jobs:
       run:
         working-directory: bot
     steps:
-      - name: Checkout code
+      - name: Getting code
         uses: actions/checkout@v7
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '26'
-
-      - name: Install dependencies
-        run: npm ci
+      - name: Setting up dependencies
+        uses: ChernPlayz/setup-dependencies-action@v1
 
       - name: Lint
         run: npm run lint
 
-      - name: Run tests
+      - name: Test bot
         run: npm test
 
   build-bot:
@@ -41,16 +36,11 @@ jobs:
       run:
         working-directory: bot
     steps:
-      - name: Checkout code
+      - name: Getting code
         uses: actions/checkout@v7
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '26'
-
-      - name: Install dependencies
-        run: npm ci
+      - name: Setting up dependencies
+        uses: ChernPlayz/setup-dependencies-action@v1
 
       - name: Build bot
         run: npm run build
@@ -61,9 +51,9 @@ jobs:
           echo "$APP_VERSION" > dist/version.html
 
       - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: bot-build-${{ github.run_number }}
+          name: bot-build-${{ env.APP_VERSION }}
           path: bot/dist
           retention-days: 7
 
