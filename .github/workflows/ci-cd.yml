@@ -1,0 +1,71 @@
+name: CI/CD
+
+on:
+  push:
+    branches:
+      - main
+      - feat
+
+env:
+  APP_VERSION: ${{ github.run_number }}
+
+jobs:
+  test-bot:
+    if: github.ref_name == 'feat'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bot
+    steps:
+      - name: Getting code
+        uses: actions/checkout@v7
+
+      - name: Setting up dependencies
+        uses: ChernPlayz/setup-dependencies-action@v1
+        with:
+          working-dir: './bot'
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test bot
+        run: npm test
+
+  build-bot:
+    needs: test-bot
+    if: github.ref_name == 'feat' || github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bot
+    steps:
+      - name: Getting code
+        uses: actions/checkout@v7
+
+      - name: Setting up dependencies
+        uses: ChernPlayz/setup-dependencies-action@v1
+        with:
+          working-dir: './bot'
+
+      - name: Build bot
+        run: npm run build
+
+      - name: Write version file
+        run: |
+          mkdir -p dist
+          echo "$APP_VERSION" > dist/version.html
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: bot-build-${{ env.APP_VERSION }}
+          path: bot/dist
+          retention-days: 7
+
+  deploy-to-render:
+    needs: build-bot
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render deploy hook
+        run: curl -f -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
