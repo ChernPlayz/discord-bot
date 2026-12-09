@@ -32,6 +32,7 @@ jobs:
         run: npm test
 
   build-bot:
+    needs: test-bot
     if: github.ref_name == 'feat' || github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     defaults:
@@ -62,8 +63,8 @@ jobs:
           retention-days: 7
 
   deploy-to-render:
-    if: github.ref_name == github.event.repository.default_branch
     needs: build-bot
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     steps:
       - name: Trigger Render deploy hook
