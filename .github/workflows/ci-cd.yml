@@ -22,6 +22,8 @@ jobs:
 
       - name: Setting up dependencies
         uses: ChernPlayz/setup-dependencies-action@v1
+        with:
+          working-dir: './bot'
 
       - name: Lint
         run: npm run lint
@@ -41,6 +43,8 @@ jobs:
 
       - name: Setting up dependencies
         uses: ChernPlayz/setup-dependencies-action@v1
+        with:
+          working-dir: './bot'
 
       - name: Build bot
         run: npm run build
