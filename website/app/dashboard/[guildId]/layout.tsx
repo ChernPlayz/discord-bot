@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { GuildCookieSync } from "@/components/guild-cookie-sync";
 import Sidebar from "@/components/sidebar";
-import { auth } from "@/lib/auth/auth";
+import { getAuth } from "@/lib/auth/auth";
 import { getMutualGuilds } from "@/lib/discord/guilds";
 
 function DashboardSkeleton() {
@@ -32,8 +32,10 @@ function DashboardSkeleton() {
 }
 
 async function DashboardShell({ children, params }: LayoutProps<"/dashboard/[guildId]">) {
+  const reqHeaders = await headers();
+  const auth = await getAuth();
   const session = await auth.api.getSession({
-    headers: await headers(),
+    headers: reqHeaders,
   });
 
   if (!session) redirect("/login");

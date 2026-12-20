@@ -2,7 +2,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import TrailingDots from "@/components/trailing-dots";
-import { auth } from "@/lib/auth/auth";
+import { getAuth } from "@/lib/auth/auth";
 import { getMutualGuilds } from "@/lib/discord/guilds";
 
 function DashboardRootSkeleton() {
@@ -17,8 +17,10 @@ function DashboardRootSkeleton() {
 }
 
 async function DashboardRootShell(): Promise<React.ReactNode> {
+  const reqHeaders = await headers();
+  const auth = await getAuth();
   const session = await auth.api.getSession({
-    headers: await headers(),
+    headers: reqHeaders,
   });
 
   if (!session) redirect("/login");

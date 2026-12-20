@@ -33,7 +33,7 @@ export default function Navbar() {
   const router = useRouter();
 
   return (
-    <nav className="bg-(--bg-secondary) text-(--text-primary) w-full flex justify-center items-center gap-2 px-16 py-4 border-b border-(--border-primary)">
+    <nav className="bg-(--bg-secondary) text-(--text-primary) w-full flex justify-center items-center gap-2 px-16 py-4 border-b border-(--border-primary) sticky top-0 z-50">
       <Link
         href="/"
         className="flex gap-2 justify-center items-center mr-4 hover:text-(--accent-hover) active:text-(--accent-active) cursor-pointer transition-all"

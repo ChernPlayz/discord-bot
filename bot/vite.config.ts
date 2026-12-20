@@ -79,6 +79,6 @@ export default defineConfig({
     useTabs: false,
   },
   test: {
-    include: ["src/scripts/validate-commands.ts", "src/**/*.test.ts"],
+    include: ["src/**/*.test.ts"],
   },
 });

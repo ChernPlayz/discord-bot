@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import TrailingDots from "@/components/trailing-dots";
 import { Button } from "@/components/ui/button";
-import { auth } from "@/lib/auth/auth";
+import { getAuth } from "@/lib/auth/auth";
 import { getMutualGuilds } from "@/lib/discord/guilds";
 
 function getGuildIconUrl(guild: { id: string; icon: string | null }) {
@@ -37,8 +37,10 @@ function ServersPageSkeleton() {
 }
 
 async function ServersPageShell() {
+  const reqHeaders = await headers();
+  const auth = await getAuth();
   const session = await auth.api.getSession({
-    headers: await headers(),
+    headers: reqHeaders,
   });
 
   if (!session) redirect("/login");
