@@ -1,9 +1,8 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { expect, test } from "vite-plus/test";
 import getAllFiles from "@/utils/getAllFiles";
 
-async function validateCommands() {
+export async function validateCommands() {
   const cmdsDir = path.join(__dirname, "../commands");
   let hasErrors = false;
   let cmdCount = 0;
@@ -73,7 +72,5 @@ async function validateCommands() {
     console.log(`\n${cmdCount} command(s) passed, ${skippedCount} subcommand(s) skipped`);
   }
 
-  expect(hasErrors).toBe(false);
+  return !hasErrors;
 }
-
-test("validate commands", validateCommands);

@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { cache } from "react";
-import { auth } from "../auth/auth";
+import { getAuth } from "../auth/auth";
 
 export interface DiscordGuild {
   id: string;
@@ -11,8 +11,8 @@ export interface DiscordGuild {
 }
 
 export const getUserGuilds = cache(async (): Promise<DiscordGuild[]> => {
-  const reqHeaders = new Headers(await headers());
-
+  const reqHeaders = await headers();
+  const auth = await getAuth();
   const accounts = await auth.api.listUserAccounts({
     headers: reqHeaders,
   });
